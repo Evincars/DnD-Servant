@@ -228,44 +228,94 @@ import { SheetThemeService } from '../sheet-theme.service';
       }
     }
 
+    /* ── Čistý 2: Beyond tile — ornamental 9-slice frame, caption at the bottom ── */
     :host-context(html.ui-beyond) {
+      display: flex !important;
+      flex-direction: column-reverse;
       margin-bottom: 0;
-      overflow: hidden;
-      border: 1px solid rgba(176, 184, 192, 0.18);
-      border-top: 2px solid #c53131;
-      border-radius: 3px;
-      background: rgba(16, 21, 26, 0.84);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      overflow: visible;
+      padding: 10px 12px 4px;
+      border: 1px solid transparent;
+      border-image: url('/character-sheets/ddb-box.svg') 20 fill / 20px / 0 stretch;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    /* Columns space the tiles with their own gap — no extra margin after the last tile */
+    :host-context(html.ui-beyond).cs-collapsible--responsive:last-of-type {
+      margin-bottom: 0;
     }
 
     :host-context(html.ui-beyond) .cs-coll-header {
-      padding: 11px 14px;
-      border-bottom: 1px solid rgba(176, 184, 192, 0.14);
-      background: rgba(10, 14, 18, 0.5);
-      color: #f2eee8;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px 6px;
+      border: 0;
+      border-top: 1px solid rgba(176, 184, 192, 0.16);
+      background: transparent;
+      color: #fff;
       font-family: 'Oswald', 'Arial Narrow', sans-serif;
-      letter-spacing: 0.075em;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
+    :host-context(html.ui-beyond).cs-collapsible--closed .cs-coll-header {
+      border-top: 0;
+    }
+
+    :host-context(html.ui-beyond) .cs-coll-title {
+      flex: 0 1 auto;
+    }
+
     :host-context(html.ui-beyond) .cs-coll-header:hover {
-      background: rgba(20, 26, 32, 0.6);
+      background: transparent;
+      color: #f05a61;
     }
 
     :host-context(html.ui-beyond) .cs-coll-icon,
-    :host-context(html.ui-beyond) .cs-coll-chevron,
     :host-context(html.ui-beyond) .cs-coll-drag-handle {
-      color: #dc5158;
+      display: none;
+    }
+
+    :host-context(html.ui-beyond) .cs-coll-chevron {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+      line-height: 16px;
+      color: #c53131;
     }
 
     :host-context(html.ui-beyond) .cs-coll-body {
-      padding: 0;
+      padding: 2px 0 4px;
     }
 
     :host-context(html.ui-beyond).theme-dark {
-      border-color: rgba(173, 180, 187, 0.2);
-      background: rgba(16, 21, 26, 0.84);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    /* Nested collapsible inside the Beyond tab panel: plain sub-box, header on top */
+    :host-context(html.ui-beyond .ddb-panel) {
+      flex-direction: column;
+      margin: 4px 0 12px;
+      padding: 0 10px;
+      border: 1px solid rgba(176, 184, 192, 0.2);
+      border-image: none;
+      border-radius: 2px;
+      background: rgba(8, 12, 16, 0.35);
+    }
+
+    :host-context(html.ui-beyond .ddb-panel) .cs-coll-header {
+      justify-content: space-between;
+      border-top: 0;
+      padding: 8px 0;
+    }
+
+    :host-context(html.ui-beyond .ddb-panel).cs-collapsible--open .cs-coll-header {
+      border-bottom: 1px solid rgba(176, 184, 192, 0.16);
     }
   `,
 })

@@ -30,7 +30,7 @@ import {
 } from '@dn-d-servant/character-sheet-util';
 import { SpinnerOverlayComponent, DiceRollerService } from '@dn-d-servant/ui';
 import { CharacterSheetStore } from '@dn-d-servant/character-sheet-data-access';
-import { AuthService, FormUtil } from '@dn-d-servant/util';
+import { AuthService, CS_DDB_TAB_KEY, FormUtil, LocalStorageService } from '@dn-d-servant/util';
 import { SheetThemeService } from './sheet-theme.service';
 import { CharacterSheetFormModelMappers } from './api-mappers/character-sheet-form-model-mappers';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -38,6 +38,7 @@ import { CharacterSheetSecondPageComponent } from './character-sheet-second-page
 import { CharacterSheetThirdPageComponent } from './character-sheet-third-page.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatIcon } from '@angular/material/icon';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { interval, merge } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
@@ -57,6 +58,7 @@ import { CsCollapsibleComponent } from './character-sheet/cs-collapsible.compone
 import { CsFloatingActionsComponent } from './character-sheet/cs-floating-actions.component';
 import { CsSectionOrderService } from './character-sheet/cs-section-order.service';
 import { CsSvgSheetComponent } from './character-sheet/cs-svg-sheet.component';
+import { CsDdbVitalsComponent } from './character-sheet/cs-ddb-vitals.component';
 import { ImportDataDialogComponent } from './import-data-dialog.component';
 
 interface SectionConfig {
@@ -80,6 +82,22 @@ const CS_DEFAULT_SECTIONS: readonly SectionConfig[] = [
   { key: 'inventory', title: 'Inventář', icon: 'inventory_2' },
   { key: 'second-page', title: 'Vzhled a popis postavy', icon: 'face' },
   { key: 'third-page', title: 'Kouzla', icon: 'auto_fix_high' },
+];
+
+type DdbTabId = 'actions' | 'spells' | 'inventory' | 'background';
+
+interface DdbTab {
+  readonly id: DdbTabId;
+  readonly label: string;
+  readonly keys: readonly string[];
+}
+
+/** Right-hand tabbed panel of the Čistý 2 (D&D Beyond-like) layout. */
+const DDB_TABS: readonly DdbTab[] = [
+  { id: 'actions', label: 'Útoky', keys: ['weapons'] },
+  { id: 'spells', label: 'Kouzla', keys: ['spell-slots', 'third-page'] },
+  { id: 'inventory', label: 'Inventář', keys: ['inventory'] },
+  { id: 'background', label: 'Vzhled & příběh', keys: ['second-page'] },
 ];
 
 @Component({
@@ -106,69 +124,144 @@ const CS_DEFAULT_SECTIONS: readonly SectionConfig[] = [
       <form [formGroup]="form" #sheetForm>
         <conditions-button />
 
-        <div cdkDropList (cdkDropListDropped)="onSectionDrop($event)" class="cs-drop-list">
-          @for (section of orderedSections(); track section.key) {
-            <cs-collapsible
-              [title]="section.title"
-              [storageKey]="section.key"
-              [attr.data-section-key]="section.key"
-              [icon]="section.icon"
-              [responsiveTitle]="section.responsiveTitle ?? ''"
-              [responsiveIcon]="section.responsiveIcon ?? ''"
-              [defaultOpen]="section.defaultOpen ?? true"
-              [alwaysResponsive]="sheetTheme.uiStyle() === 'beyond'"
-            >
-              @switch (section.key) {
-                @case ('top-info') {
-                  <cs-top-info [form]="controls.topInfo" />
-                }
-                @case ('ability-scores') {
-                  <cs-ability-scores [main6Form]="controls.main6SkillsForm" [abilityBonusForm]="controls.abilityBonus" />
-                }
-                @case ('combat-stats') {
-                  <cs-combat-stats
-                    [speedForm]="controls.speedAndHealingDices"
-                    [armorForm]="controls.armorClass"
-                    [speedHighlight]="speedHighlight()"
-                  />
-                }
-                @case ('saving-throws') {
-                  <cs-saving-throws-passive
-                    [savingThrowsForm]="controls.savingThrowsForm"
-                    [passiveSkillsForm]="controls.passiveSkillsForm"
-                    [spellsAndAlchForm]="controls.spellsAndAlchemistChestForm"
-                    [infoAboutCharacterControl]="form.controls['infoAboutCharacter']"
-                  />
-                }
-                @case ('spell-slots') {
-                  <cs-spell-slots
-                    [spellSlotsForm]="controls.spellSlotsForm"
-                    [alchemistChestForm]="controls.alchemistChestForm"
-                    [spellsAndAlchForm]="controls.spellsAndAlchemistChestForm"
-                  />
-                }
-                @case ('skills') {
-                  <cs-skills [form]="controls.abilitiesForm" [pomuckyControl]="$any(controls.pomucky)" />
-                }
-                @case ('weapons') {
-                  <cs-weapons [form]="controls.weaponsForm" />
-                }
-                @case ('languages') {
-                  <cs-languages [form]="controls.languagesForm" />
-                }
-                @case ('inventory') {
-                  <cs-inventory [form]="controls.inventoryForm" [inventoryClasses]="inventoryClasses()" [main6Form]="controls.main6SkillsForm" />
-                }
-                @case ('second-page') {
-                  <second-page [form]="controls.secondPageForm" [infoAboutCharacterControl]="form.controls['infoAboutCharacter']" (imageSaved)="onImageSaved($event)" />
-                }
-                @case ('third-page') {
-                  <third-page [form]="controls.thirdPageForm" />
-                }
+        @if (isBeyond()) {
+          <!-- ═══ Čistý 2: fixed D&D Beyond-like tile layout ═══ -->
+          <div class="ddb-layout">
+            <section class="ddb-head">
+              <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: 'top-info' }" />
+            </section>
+            <section class="ddb-abilities">
+              <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: 'ability-scores' }" />
+              <cs-ddb-vitals
+                [speedForm]="controls.speedAndHealingDices"
+                [armorForm]="controls.armorClass"
+                [abilityBonusForm]="controls.abilityBonus"
+                [speedHighlight]="speedHighlight()"
+                [refresh]="derivedTick()"
+              />
+            </section>
+            <div class="ddb-col ddb-col--left">
+              @for (key of ddbLeftKeys; track key) {
+                <ng-container [ngTemplateOutlet]="sectionCard" [ngTemplateOutletContext]="{ $implicit: sectionConfig(key), draggable: false }" />
               }
-            </cs-collapsible>
+            </div>
+            <div class="ddb-col ddb-col--mid">
+              @for (key of ddbMidKeys; track key) {
+                <ng-container [ngTemplateOutlet]="sectionCard" [ngTemplateOutletContext]="{ $implicit: sectionConfig(key), draggable: false }" />
+              }
+            </div>
+            <div class="ddb-col ddb-col--right">
+              <ng-container [ngTemplateOutlet]="sectionCard" [ngTemplateOutletContext]="{ $implicit: sectionConfig('combat-stats'), draggable: false }" />
+              <section class="ddb-panel">
+                <nav class="ddb-panel-tabs" role="tablist">
+                  @for (tab of ddbTabs; track tab.id) {
+                    <button
+                      type="button"
+                      role="tab"
+                      class="ddb-panel-tab"
+                      [class.ddb-panel-tab--active]="ddbTab() === tab.id"
+                      [attr.aria-selected]="ddbTab() === tab.id"
+                      (click)="setDdbTab(tab.id)"
+                    >
+                      {{ tab.label }}
+                    </button>
+                  }
+                </nav>
+                <div class="ddb-panel-body" role="tabpanel">
+                  @for (key of activeDdbTab().keys; track key) {
+                    <div class="ddb-panel-section" [attr.data-section-key]="key">
+                      <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: key }" />
+                    </div>
+                  }
+                </div>
+              </section>
+            </div>
+          </div>
+        } @else {
+          <div cdkDropList (cdkDropListDropped)="onSectionDrop($event)" class="cs-drop-list">
+            @for (section of orderedSections(); track section.key) {
+              <!-- Declared inline (not via sectionCard) so CdkDrag resolves this CdkDropList -->
+              <cs-collapsible
+                [title]="section.title"
+                [storageKey]="section.key"
+                [attr.data-section-key]="section.key"
+                [icon]="section.icon"
+                [responsiveTitle]="section.responsiveTitle ?? ''"
+                [responsiveIcon]="section.responsiveIcon ?? ''"
+                [defaultOpen]="section.defaultOpen ?? true"
+              >
+                <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: section.key }" />
+              </cs-collapsible>
+            }
+          </div>
+        }
+
+        <ng-template #sectionCard let-section let-draggable="draggable">
+          <cs-collapsible
+            [title]="section.title"
+            [storageKey]="section.key"
+            [attr.data-section-key]="section.key"
+            [icon]="section.icon"
+            [responsiveTitle]="section.responsiveTitle ?? ''"
+            [responsiveIcon]="section.responsiveIcon ?? ''"
+            [defaultOpen]="section.defaultOpen ?? true"
+            [alwaysResponsive]="true"
+            [draggable]="draggable"
+          >
+            <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: section.key }" />
+          </cs-collapsible>
+        </ng-template>
+
+        <ng-template #sectionBody let-key>
+          @switch (key) {
+            @case ('top-info') {
+              <cs-top-info [form]="controls.topInfo" />
+            }
+            @case ('ability-scores') {
+              <cs-ability-scores [main6Form]="controls.main6SkillsForm" [abilityBonusForm]="controls.abilityBonus" />
+            }
+            @case ('combat-stats') {
+              <cs-combat-stats
+                [speedForm]="controls.speedAndHealingDices"
+                [armorForm]="controls.armorClass"
+                [speedHighlight]="speedHighlight()"
+              />
+            }
+            @case ('saving-throws') {
+              <cs-saving-throws-passive
+                [savingThrowsForm]="controls.savingThrowsForm"
+                [passiveSkillsForm]="controls.passiveSkillsForm"
+                [spellsAndAlchForm]="controls.spellsAndAlchemistChestForm"
+                [infoAboutCharacterControl]="form.controls['infoAboutCharacter']"
+              />
+            }
+            @case ('spell-slots') {
+              <cs-spell-slots
+                [spellSlotsForm]="controls.spellSlotsForm"
+                [alchemistChestForm]="controls.alchemistChestForm"
+                [spellsAndAlchForm]="controls.spellsAndAlchemistChestForm"
+              />
+            }
+            @case ('skills') {
+              <cs-skills [form]="controls.abilitiesForm" [pomuckyControl]="$any(controls.pomucky)" />
+            }
+            @case ('weapons') {
+              <cs-weapons [form]="controls.weaponsForm" />
+            }
+            @case ('languages') {
+              <cs-languages [form]="controls.languagesForm" />
+            }
+            @case ('inventory') {
+              <cs-inventory [form]="controls.inventoryForm" [inventoryClasses]="inventoryClasses()" [main6Form]="controls.main6SkillsForm" />
+            }
+            @case ('second-page') {
+              <second-page [form]="controls.secondPageForm" [infoAboutCharacterControl]="form.controls['infoAboutCharacter']" (imageSaved)="onImageSaved($event)" />
+            }
+            @case ('third-page') {
+              <third-page [form]="controls.thirdPageForm" />
+            }
           }
-        </div>
+        </ng-template>
 
         <!-- Save & Import buttons: visible on desktop, hidden on tablet/mobile (≤1359 px) -->
         <button
@@ -213,6 +306,8 @@ const CS_DEFAULT_SECTIONS: readonly SectionConfig[] = [
     MatIcon,
     MatTooltip,
     CsSvgSheetComponent,
+    NgTemplateOutlet,
+    CsDdbVitalsComponent,
   ],
 })
 export class CharacterSheetComponent {
@@ -235,6 +330,31 @@ export class CharacterSheetComponent {
       .getOrder(CharacterSheetComponent.PAGE_KEY, CharacterSheetComponent.DEFAULT_KEYS)
       .map(k => this._sectionConfigMap.get(k)!)
   );
+
+  // ── Čistý 2 (D&D Beyond-like) layout ──────────────────────────────────────
+  readonly isBeyond = computed(() => this.sheetTheme.uiStyle() === 'beyond');
+  readonly ddbLeftKeys = ['saving-throws', 'languages'] as const;
+  readonly ddbMidKeys = ['skills'] as const;
+  readonly ddbTabs = DDB_TABS;
+  /** Bumped after derived values are written with `emitEvent: false` (vitals box refresh). */
+  readonly derivedTick = signal(0);
+  private readonly _ls = inject(LocalStorageService);
+  readonly ddbTab = signal<DdbTabId>(this._initialDdbTab());
+  readonly activeDdbTab = computed(() => DDB_TABS.find(t => t.id === this.ddbTab()) ?? DDB_TABS[0]);
+
+  sectionConfig(key: string): SectionConfig {
+    return this._sectionConfigMap.get(key)!;
+  }
+
+  setDdbTab(id: DdbTabId): void {
+    this.ddbTab.set(id);
+    this._ls.setDataSync(CS_DDB_TAB_KEY, id);
+  }
+
+  private _initialDdbTab(): DdbTabId {
+    const stored = this._ls.getDataSync<string>(CS_DDB_TAB_KEY);
+    return DDB_TABS.find(t => t.id === stored)?.id ?? DDB_TABS[0].id;
+  }
 
   inventoryClasses = signal(Array(20).fill(''));
   infoMessage = signal('');
@@ -274,6 +394,7 @@ export class CharacterSheetComponent {
       smrtNeuspech2: this.fb.control(''),
       smrtNeuspech3: this.fb.control(''),
       maxBoduVydrze: this.fb.control(''),
+      docasneBodyVydrze: this.fb.control(''),
     }),
     armorClass: this.fb.group<ArmorClassForm>({
       zbroj: this.fb.control(''),
@@ -878,6 +999,7 @@ export class CharacterSheetComponent {
     ps.nenapadnost.setValue(passiveVal(obrMod, ps.nenapadnostZdatnost), { emitEvent: false });
     ps.vhled.setValue(passiveVal(mdrMod, ps.vhledZdatnost), { emitEvent: false });
     ps.vnimani.setValue(passiveVal(mdrMod, ps.vnimaniZdatnost), { emitEvent: false });
+    this.derivedTick.update(v => v + 1);
   }
 
   _setInventoryClasses(strength: string) {

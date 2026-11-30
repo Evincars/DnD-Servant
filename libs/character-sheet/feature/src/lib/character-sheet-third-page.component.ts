@@ -1,6 +1,6 @@
 ﻿import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -31,7 +31,7 @@ import { SpellSheetService } from './spell-sheet.service';
       misleading drag handle on a section that cannot be independently reordered.
     -->
     <div cdkDropList>
-      <cs-collapsible title="Informace o sesilateli" storageKey="kouzla-caster-info" [defaultOpen]="false" icon="person_search" [draggable]="false">
+      <cs-collapsible title="Informace o sesilateli" storageKey="kouzla-caster-info" [defaultOpen]="false" icon="person_search" [draggable]="false" [alwaysResponsive]="sheetTheme.uiStyle() === 'beyond'">
 
       <!-- Character name on spell sheet (hidden on mobile/tablet via CSS) -->
       <input
@@ -197,6 +197,39 @@ import { SpellSheetService } from './spell-sheet.service';
     </div><!-- /isolation cdkDropList -->
     <!--    ===================================================================================-->
 
+    @if (isBeyond()) {
+    <!-- ═══ Čistý 2: compact spell list — prepared · name · detail; rows appear as they are filled ═══ -->
+    <div class="ddb-spell-list">
+      @for (n of ddbSpellRows(); track n) {
+        @let nameCtrl = spellControl(n, 'Nazev');
+        <div class="ddb-spell-row">
+          <input
+            [formControl]="spellControl(n, 'P')"
+            type="checkbox"
+            class="field checkbox red-checkbox"
+            matTooltip="Připraveno"
+            [attr.aria-label]="'Připraveno – kouzlo ' + n"
+          />
+          <input
+            [formControl]="nameCtrl"
+            (focus)="openDropdown($event, n)" (blur)="closeDropdown()" (input)="onSpellInput()" (keydown)="onKeydown($event)"
+            class="field ddb-spell-name"
+            [placeholder]="nameCtrl.value ? '' : 'Přidat kouzlo…'"
+          />
+          <button
+            type="button"
+            class="ddb-spell-detail"
+            [disabled]="!nameCtrl.value"
+            (click)="openSpellDetail(nameCtrl.value)"
+            matTooltip="Zobrazit detail kouzla"
+            aria-label="Zobrazit detail kouzla"
+          >
+            <mat-icon>auto_stories</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+    } @else {
     <!--    ROW 1-->
     <!--    ###################################################################################-->
     <div class="spell-row-grid">
@@ -3083,6 +3116,7 @@ import { SpellSheetService } from './spell-sheet.service';
       placeholder="Str."
     />
     </div>
+    }
 
         @if (dropdownOpen() && filteredSpells().length > 0) {
       <div
@@ -3121,6 +3155,29 @@ export class CharacterSheetThirdPageComponent {
     });
     this._destroyRef.onDestroy(() => this._spellSheet.unregisterForm());
   }
+
+  readonly isBeyond = computed(() => this.sheetTheme.uiStyle() === 'beyond');
+
+  /**
+   * Čistý 2 list: every row that holds a spell (or is marked prepared) plus the
+   * first free row for adding the next one — empty rows are not rendered.
+   */
+  readonly ddbSpellRows = computed(() => {
+    const values = this._spellValues() as Record<string, unknown>;
+    const filled = (n: number) => !!String(values[`r${n}Nazev`] ?? '').trim() || !!values[`r${n}P`];
+    const all = Array.from({ length: CharacterSheetThirdPageComponent.SPELL_ROWS }, (_, i) => i + 1);
+    // The row being edited stays the free row even while still empty, so focusing
+    // it never spawns a second blank row underneath.
+    const active = this.activeRow();
+    const freeRow = active > 0 && !filled(active) ? active : all.find(n => !filled(n));
+    return all.filter(n => filled(n) || n === freeRow);
+  });
+
+  spellControl(row: number, field: 'Nazev' | 'P'): FormControl<string | undefined> {
+    return (this.controls.spellsForm.controls as unknown as Record<string, FormControl<string | undefined>>)[`r${row}${field}`];
+  }
+
+  private static readonly SPELL_ROWS = 35;
 
   activeRow = signal(0);
   dropdownOpen = signal(false);

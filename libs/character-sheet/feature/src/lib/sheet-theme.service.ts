@@ -1,11 +1,29 @@
 import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
-import { CS_SPELLS_FIRST_KEY, LocalStorageService, UI_STYLE_KEY } from '@dn-d-servant/util';
+import { APP_BACKGROUND_KEY, CS_SPELLS_FIRST_KEY, LocalStorageService, UI_STYLE_KEY } from '@dn-d-servant/util';
 
 export type DarkTheme = 'dark' | 'sirien' | 'night';
 export type Theme = 'light' | DarkTheme;
 
 /** Whole-app look plus the optional image-free responsive sheet layout. */
 export type UiStyle = 'ornate' | 'plain' | 'beyond';
+
+export interface AppBackground {
+  readonly id: string;
+  readonly label: string;
+  /** Full-size wallpaper */
+  readonly src: string;
+  /** Small 240×135 preview for the settings dialog */
+  readonly thumb: string;
+}
+
+/** Wallpapers selectable in Settings → Pozadí aplikace. */
+export const APP_BACKGROUNDS: readonly AppBackground[] = [
+  { id: 'default', label: 'Brána', src: '/wallpaper-1.webp', thumb: '/backgrounds/thumbs/default.webp' },
+  { id: 'background-1', label: 'Les', src: '/backgrounds/background-1.png', thumb: '/backgrounds/thumbs/background-1.webp' },
+  { id: 'background-2', label: 'Ledová síň', src: '/backgrounds/background-2.jpg', thumb: '/backgrounds/thumbs/background-2.webp' },
+  { id: 'background-3', label: 'Bojiště', src: '/backgrounds/background-3.jpg', thumb: '/backgrounds/thumbs/background-3.webp' },
+  { id: 'background-4', label: 'Věž', src: '/backgrounds/background-4.jpg', thumb: '/backgrounds/thumbs/background-4.webp' },
+];
 
 const STORAGE_KEY = 'sheet-theme';
 const LEGACY_KEY = 'sheet-theme-dark';
@@ -26,7 +44,11 @@ export class SheetThemeService {
   readonly spellsFirst = signal<boolean>(this.ls.getDataSync<boolean>(CS_SPELLS_FIRST_KEY) ?? false);
 
   /** UI style applied as a matching class on <html>. */
-  readonly uiStyle = signal<UiStyle>(this.ls.getDataSync<UiStyle>(UI_STYLE_KEY) ?? 'beyond');
+  readonly uiStyle = signal<UiStyle>(this.ls.getDataSync<UiStyle>(UI_STYLE_KEY) ?? 'ornate');
+
+  /** Selected app wallpaper, exposed to CSS as `--app-bg-image` on <html>. */
+  readonly backgrounds = APP_BACKGROUNDS;
+  readonly background = signal<string>(this._initialBackground());
 
   private readonly _doc = inject(DOCUMENT);
 
@@ -36,6 +58,22 @@ export class SheetThemeService {
       this._doc.documentElement.classList.toggle('ui-plain', style === 'plain');
       this._doc.documentElement.classList.toggle('ui-beyond', style === 'beyond');
     });
+
+    effect(() => {
+      const bg = APP_BACKGROUNDS.find(b => b.id === this.background()) ?? APP_BACKGROUNDS[0];
+      this._doc.documentElement.style.setProperty('--app-bg-image', `url('${bg.src}')`);
+    });
+  }
+
+  setBackground(id: string): void {
+    if (!APP_BACKGROUNDS.some(b => b.id === id)) return;
+    this.background.set(id);
+    this.ls.setDataSync(APP_BACKGROUND_KEY, id);
+  }
+
+  private _initialBackground(): string {
+    const stored = this.ls.getDataSync<string>(APP_BACKGROUND_KEY);
+    return APP_BACKGROUNDS.find(b => b.id === stored)?.id ?? APP_BACKGROUNDS[0].id;
   }
 
   setUiStyle(style: UiStyle): void {

@@ -106,6 +106,30 @@ export interface SettingsDialogData {
             </div>
           </div>
 
+          <!-- App wallpaper section -->
+          <div class="sd-section u-mb-6">
+            <div class="sd-section-label">Pozadí aplikace</div>
+            <div class="sd-bg-grid" role="radiogroup" aria-label="Pozadí aplikace">
+              @for (bg of sheetTheme.backgrounds; track bg.id) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="sd-bg-btn"
+                  [class.sd-bg-btn--active]="sheetTheme.background() === bg.id"
+                  [attr.aria-checked]="sheetTheme.background() === bg.id"
+                  [title]="bg.label"
+                  (click)="sheetTheme.setBackground(bg.id)"
+                >
+                  <img class="sd-bg-thumb" [src]="bg.thumb" [alt]="bg.label" width="240" height="135" loading="lazy" />
+                  <span class="sd-bg-label">{{ bg.label }}</span>
+                </button>
+              }
+            </div>
+            @if (sheetTheme.uiStyle() === 'plain') {
+              <p class="sd-bg-hint">Vzhled „Čistý“ pozadí nezobrazuje.</p>
+            }
+          </div>
+
           <!--        <div class="sd-divider"></div>-->
 
           <!-- Page layout section -->
@@ -396,6 +420,67 @@ export interface SettingsDialogData {
     }
 
     /* ── Theme 2×2 grid ────────────────────────────────────── */
+    /* ── Wallpaper picker ─────────────────────────────────── */
+    .sd-bg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sd-bg-btn {
+      position: relative;
+      display: block;
+      padding: 0;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border: 2px solid rgba(200, 160, 60, 0.22);
+      border-radius: 6px;
+      background: #000;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+
+      &:hover {
+        border-color: rgba(200, 160, 60, 0.55);
+      }
+
+      &:focus-visible {
+        outline: 2px solid rgba(200, 160, 60, 0.8);
+        outline-offset: 2px;
+      }
+    }
+
+    .sd-bg-btn--active {
+      border-color: #c8a03c;
+      box-shadow: 0 0 0 1px #c8a03c;
+    }
+
+    .sd-bg-thumb {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sd-bg-label {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 10px 6px 3px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-align: left;
+    }
+
+    .sd-bg-hint {
+      margin: 6px 0 0;
+      color: rgba(200, 190, 170, 0.6);
+      font-size: 11px;
+      font-style: italic;
+    }
+
     .sd-theme-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;

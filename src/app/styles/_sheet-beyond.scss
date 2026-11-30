@@ -1,12 +1,48 @@
-// Image-free D&D Beyond-like presentation for the character and party sheets.
+// ═══════════════════════════════════════════════════════════════════
+// SHEET: ČISTÝ 2 — image-free D&D Beyond-like character & party sheet
+// Active when <html> has the `ui-beyond` class (Settings → Vzhled).
+// Frames use 9-slice `border-image` so their corners never distort,
+// whatever size the tile ends up at (the old stretched SVGs did).
+// ═══════════════════════════════════════════════════════════════════
+
+$ddb-red: #c53131;
+$ddb-red-bright: #f05a61;
+
+// Ornamental Beyond frame (double red line, notched corners, dark fill)
+@mixin ddb-frame($size: 20px) {
+  border: 1px solid transparent !important;
+  border-image: url('/character-sheets/ddb-box.svg') 20 fill / #{$size} / 0 stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+// Simple single-line notched frame for small value boxes
+@mixin ddb-frame-plain($size: 10px) {
+  border: 1px solid transparent !important;
+  border-image: url('/character-sheets/ddb-box-plain.svg') 10 fill / #{$size} / 0 stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+@mixin ddb-label {
+  color: var(--sheet-muted);
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
 html:not(.ui-beyond) .cs-collapse-all-label {
   display: none;
 }
 
-// ── Clean "Čistý 2": strip the ornate main-content chrome so the wallpaper
-//    shows through behind the sheet tabs, exactly like the plain design does. ──
+// ── Page shell: no ornate main-content chrome, wider on big monitors ──
 html.ui-beyond {
   .main-content {
+    width: min(1760px, calc(100vw - 32px)) !important;
     background: transparent !important;
     background-image: none !important;
     border: none !important;
@@ -24,30 +60,36 @@ html.ui-beyond {
 }
 
 html.ui-beyond :is(character-sheet, group-sheet) {
-  // Always dark, semi-transparent surfaces so the main wallpaper shows between
-  // cards — matches D&D Beyond regardless of the selected card theme.
-  --sheet-accent: #c53131;
-  --sheet-accent-bright: #f05a61;
+  // Always dark, semi-transparent surfaces so the wallpaper shows between
+  // tiles — matches D&D Beyond regardless of the selected card theme.
+  --sheet-accent: #{$ddb-red};
+  --sheet-accent-bright: #{$ddb-red-bright};
   --sheet-ink: #e7e2db;
   --sheet-muted: #aaa39b;
-  --sheet-surface: rgba(16, 21, 26, 0.84);
+  --sheet-surface: rgba(16, 21, 26, 0.86);
   --sheet-panel: rgba(23, 29, 35, 0.9);
-  --sheet-line: rgba(176, 184, 192, 0.22);
+  --sheet-line: rgba(176, 184, 192, 0.2);
   --sheet-field: rgba(8, 12, 16, 0.55);
-  --sheet-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
 
-  width: min(100%, 1240px) !important;
-  max-width: 1240px !important;
+  display: block;
+  width: 100% !important;
+  max-width: 1700px !important;
   margin-inline: auto !important;
-  padding: 0 12px 24px !important;
+  padding: 0 4px 24px !important;
   color: var(--sheet-ink);
 }
 
+group-sheet:is(html.ui-beyond *) {
+  max-width: 1240px !important;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Generic: un-position the paper-sheet absolute fields
+// ═══════════════════════════════════════════════════════════════════
 html.ui-beyond :is(character-sheet, group-sheet) {
   .cs-responsive-only {
     display: block !important;
   }
-
 
   .cs-desktop-only,
   .cs-bg-img,
@@ -106,6 +148,12 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     position: static !important;
     transform: none !important;
     flex-shrink: 0;
+    opacity: 0.55;
+    transition: opacity 0.15s;
+
+    &:hover {
+      opacity: 1;
+    }
   }
 
   :is(.ability-zdatnost-checkbox, .spell-slot-cb, .checkbox) {
@@ -141,7 +189,10 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     margin: 0 !important;
     box-sizing: border-box;
     overflow: visible;
-    padding: 12px !important;
+    padding: 6px 4px !important;
+    background: transparent !important;
+    border-color: var(--sheet-line) !important;
+    color: var(--sheet-ink);
   }
 
   :is(
@@ -173,225 +224,1036 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     content: attr(data-label);
     display: block;
     margin-bottom: 3px;
-    color: var(--sheet-muted);
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    @include ddb-label;
     font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
+  }
+
+  // ── Fields ──
+  :is(.field, select.field, .textarea) {
+    background: var(--sheet-field) !important;
+    border: 1px solid var(--sheet-line) !important;
+    color: var(--sheet-ink) !important;
+    border-radius: 2px !important;
+    font-family: 'Alegreya Sans', Arial, sans-serif !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+  }
+
+  .field:focus {
+    border-color: var(--sheet-accent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sheet-accent), transparent 70%) !important;
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, var(--sheet-muted), transparent 35%) !important;
+  }
+
+  .cs-section-title {
+    color: var(--sheet-accent-bright) !important;
+    border-bottom-color: var(--sheet-line) !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    text-shadow: none !important;
+  }
+
+  :is(
+    [data-label]::before,
+    .cs-ability-label,
+    .cs-combat-prof-label,
+    .cs-slot-level-label,
+    .cs-spell-level-wrap .label,
+    .spell-prep-label
+  ) {
+    color: var(--sheet-muted) !important;
+  }
+
+  // ── Proficiency indicator: Beyond radio-dot (empty → filled → ring = expertise) ──
+  .field.ability-zdatnost-checkbox {
+    position: relative !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 4px !important;
+    padding: 0 !important;
+    border: 1.5px solid color-mix(in srgb, var(--sheet-muted), transparent 35%) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+
+  .field.ability-zdatnost-checkbox::before,
+  .field.ability-zdatnost-checkbox::after {
+    content: '' !important;
+    display: none !important;
+    clip-path: none !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .field.ability-zdatnost-checkbox.ability-zdatnost--checked {
+    border-color: $ddb-red !important;
+    background: $ddb-red !important;
+  }
+
+  .field.ability-zdatnost-checkbox.ability-zdatnost--expertise {
+    border-color: $ddb-red !important;
+    background: $ddb-red !important;
+    box-shadow:
+      0 0 0 2px #10151a,
+      0 0 0 3.5px $ddb-red !important;
+  }
+
+  // ── Floating save / import ──
+  :is(.cs-save-btn, .cs-import-btn) {
+    position: fixed;
+    top: auto !important;
+    right: 22px !important;
+    bottom: 18px;
+    z-index: 20;
+    width: auto !important;
+    min-width: 138px;
+    padding: 9px 14px !important;
+    border-color: var(--sheet-accent) !important;
+    background: var(--sheet-accent) !important;
+    color: white !important;
+  }
+
+  .cs-import-btn {
+    right: 176px !important;
+  }
+
+  form {
+    padding: 0 0 88px !important;
+  }
+
+  // ── Page title + collapse-all ──
+  .cs-main-title {
+    margin: 0 0 10px !important;
+    padding: 6px 2px 10px !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--sheet-line) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 20px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.1em !important;
     text-transform: uppercase;
+    text-shadow: none !important;
+  }
+
+  .cs-main-title {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 2px !important;
+    text-align: left !important;
+  }
+
+  .cs-collapse-all-wrap {
+    position: static !important;
+    transform: none !important;
+  }
+
+  .cs-collapse-all-btn {
+    width: auto !important;
+    min-width: 108px;
+    height: 30px;
+    gap: 7px;
+    padding: 0 11px !important;
+    border: 1px solid var(--sheet-line) !important;
+    border-radius: 3px;
+    background: rgba(10, 14, 18, 0.7) !important;
+    color: #fff !important;
+    box-shadow: none;
+
+    &:hover {
+      border-color: $ddb-red !important;
+    }
+
+    mat-icon {
+      color: $ddb-red-bright;
+    }
+  }
+
+  .cs-collapse-all-label {
+    display: inline;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+html.ui-beyond character-sheet.theme-dark,
+html.ui-beyond group-sheet.theme-dark {
+  .textarea {
+    --rt-text-color: #eee9e2;
+    --rt-caret-color: var(--sheet-accent-bright);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CHARACTER SHEET — D&D Beyond tile layout
+//   wide   (≥1180px sheet): header / abilities / 3 columns
+//   medium (≥720px):        header / abilities / 2 columns
+//   narrow:                 everything stacked
+// Container queries follow the sheet's real width (sidenav, zoom…).
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond:not(#_) character-sheet {
+  form {
+    container: ddb-sheet / inline-size;
+  }
+
+  .ddb-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'abil'
+      'left'
+      'mid'
+      'right';
+    gap: 14px;
+    align-items: start;
+  }
+
+  .ddb-head {
+    grid-area: head;
+  }
+  .ddb-abilities {
+    grid-area: abil;
+  }
+  .ddb-col--left {
+    grid-area: left;
+  }
+  .ddb-col--mid {
+    grid-area: mid;
+  }
+  .ddb-col--right {
+    grid-area: right;
+  }
+
+  .ddb-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  @container ddb-sheet (min-width: 720px) {
+    .ddb-layout {
+      grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas:
+        'head head'
+        'abil abil'
+        'left right'
+        'mid  right'
+        '.    right';
+    }
+  }
+
+  @container ddb-sheet (min-width: 1180px) {
+    .ddb-layout {
+      grid-template-columns: minmax(270px, 300px) minmax(280px, 320px) minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas:
+        'head head head'
+        'abil abil abil'
+        'left mid  right';
+    }
+  }
+
+  // Inner section titles are replaced by the tile captions
+  :is(.ddb-head, .ddb-abilities) .cs-section-title {
+    display: none !important;
+  }
+
+  // ── Header tile: character identity (like the Beyond header bar) ──
+  .ddb-head {
+    @include ddb-frame;
+    padding: 14px 18px 10px;
   }
 
   cs-top-info {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 0 !important;
   }
 
-  .cs-top-field-wrap {
-    grid-column: span 1 !important;
-  }
-
-  .cs-top-field-wrap--jmeno {
-    grid-column: 1 / -1 !important;
-  }
-
-  // ── Abilities: no wrapper card — loose Beyond-style stat boxes on the wallpaper ──
-  [data-section-key='ability-scores'] {
-    background: transparent !important;
+  // Tiles draw the frame — the components' own responsive borders go away
+  :is(
+    cs-top-info,
+    cs-ability-scores,
+    cs-combat-stats,
+    cs-saving-throws-passive,
+    cs-spell-slots,
+    cs-skills,
+    cs-weapons,
+    cs-languages,
+    cs-inventory,
+    second-page,
+    third-page
+  ) {
     border: 0 !important;
     box-shadow: none !important;
-    overflow: visible !important;
   }
 
-  [data-section-key='ability-scores'] .cs-coll-header {
-    background: transparent !important;
-    border: 0 !important;
-    padding-inline: 2px !important;
-  }
-
-  cs-ability-scores {
+  // Weapons ("Útoky"): name on its own line, 5 stats below, like Beyond's attack rows
+  .cs-weapon-row {
     display: grid !important;
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    gap: 6px;
-    background: transparent !important;
-    border: 0 !important;
-    padding: 4px 0 !important;
-  }
-
-  // bonus trio — each its own semi-transparent box (zdatnostní bonus / inspirace / iniciativa)
-  .cs-ability-bonus-row {
-    grid-column: 1 / -1;
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 4px;
-  }
-
-  .cs-ability-bonus-item {
-    grid-column: span 1 !important;
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-width: 0;
-    padding: 10px 8px;
-    background: var(--sheet-surface);
-    border: 1px solid rgba(197, 49, 49, 0.5);
-    clip-path: polygon(
-      9px 0,
-      calc(100% - 9px) 0,
-      100% 9px,
-      100% calc(100% - 9px),
-      calc(100% - 9px) 100%,
-      9px 100%,
-      0 calc(100% - 9px),
-      0 9px
-    );
-  }
-
-  .cs-ability-bonus-item[data-label]::before {
-    content: attr(data-label);
-    margin-bottom: 0;
-    color: var(--sheet-muted) !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .cs-ability-bonus-item .field {
-    width: 46px !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
     margin: 0 !important;
-    padding: 2px 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    color: #fff !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 19px !important;
-    text-align: center !important;
-  }
+    padding: 8px 0 !important;
+    border-bottom: 1px solid var(--sheet-line) !important;
 
-  .cs-ability-group {
-    position: relative !important;
-    display: flex !important;
-    min-height: 128px;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-    min-width: 0;
-    padding: 24px 12px 34px;
-    border: 0 !important;
-    background: url('/character-sheets/ddb-ability-box.svg') center / 100% 100% no-repeat;
-    grid-column: span 1 !important;
+    .field-sm {
+      width: 100% !important;
+      margin: 0 !important;
+      font-size: 13px !important;
+    }
 
-    > * {
-      position: relative;
-      z-index: 1;
+    .field-sm[placeholder='Zbraň / útok'] {
+      grid-column: 1 / -1;
+      color: #fff !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
     }
   }
 
-  .cs-ability-label {
-    display: block !important;
+  // The component's responsive media rules force `span N` on these —
+  // reset them so only this layout decides the placement.
+  .cs-top-field-wrap,
+  .cs-combat-field-wrap {
+    grid-column: auto !important;
+  }
+
+  .cs-top-field-wrap--jmeno {
+    order: -1;
+    grid-column: 1 / -1 !important;
+  }
+
+  .cs-top-field-wrap--jmeno .field {
+    height: auto;
+    padding: 0 0 2px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--sheet-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 26px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em;
+    text-align: left !important;
+  }
+
+  .cs-top-field-wrap .field {
+    margin-bottom: 4px;
+  }
+
+  @container ddb-sheet (min-width: 720px) {
+    cs-top-info {
+      grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
+    }
+
+    .cs-top-field-wrap--jmeno {
+      grid-column: 1 !important;
+      grid-row: 1 / span 2;
+      align-self: center;
+      padding-right: 8px;
+    }
+  }
+
+  // ── Top row (Beyond): 6 small ability boxes · proficiency · speed · inspiration,
+  //    then initiative / armor class / hit points (cs-ddb-vitals). Every box is a
+  //    flex item: cs-ability-scores and its bonus row are `display: contents`.
+  .ddb-abilities {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 20px 6px;
+    padding-bottom: 12px;
+  }
+
+  cs-ability-scores,
+  .cs-ability-bonus-row {
+    display: contents !important;
+  }
+
+  .cs-ability-group {
+    order: 1;
+  }
+
+  .cs-ability-bonus-item {
+    order: 2;
+  }
+
+  .cs-ability-bonus-item[data-label='Inspirace'] {
+    order: 4;
+  }
+
+  // Initiative lives in its own Beyond box (cs-ddb-vitals)
+  .cs-ability-bonus-item[data-label='Iniciativa'] {
+    display: none !important;
+  }
+
+  .cs-ability-group,
+  .cs-ability-bonus-item {
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 96px;
     min-width: 0;
-    flex-shrink: 0;
-    color: #cfd6da !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 0 !important;
+    @include ddb-frame(14px);
+  }
+
+  .cs-ability-group {
+    justify-content: flex-start;
+    padding: 9px 8px 0;
+  }
+
+  .cs-ability-bonus-item {
+    justify-content: center;
+    padding: 8px 6px;
+  }
+
+  .cs-ability-label,
+  .cs-ability-bonus-item[data-label]::before {
+    display: block !important;
+    max-width: 100%;
+    margin: 0 !important;
+    overflow: hidden;
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.1;
     text-align: center;
+    text-overflow: ellipsis;
     text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cs-ability-bonus-item[data-label]::before {
+    white-space: normal;
   }
 
   .cs-ability-group .roll-d20-wrap {
-    flex: 0 0 auto;
+    justify-content: center;
+    width: 100% !important;
   }
 
   .cs-ability-group .roll-d20-btn {
     display: none !important;
   }
 
-  .cs-ability-group > input[id$='-input'] {
-    position: absolute !important;
-    left: 50% !important;
-    bottom: 2px !important;
-    width: 40px !important;
-    height: 34px !important;
-    margin: 0;
+  // modifier — small boxed number (click rolls d20)
+  .cs-ability-group .main-skill,
+  .cs-ability-bonus-item .field {
+    width: 60px !important;
+    height: 34px;
+    margin: 0 !important;
     padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    color: #e7edf1 !important;
+    border: 1px solid rgba(231, 226, 219, 0.55) !important;
+    border-radius: 2px !important;
+    background: rgba(8, 12, 16, 0.7) !important;
+    color: #fff !important;
     font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 15px !important;
-    text-align: center;
-    transform: translateX(-50%);
+    font-size: 22px !important;
+    line-height: 32px;
+    text-align: center !important;
   }
 
   .cs-ability-group .main-skill {
-    height: 46px;
-    margin: 0 !important;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $ddb-red-bright !important;
+    }
+  }
+
+  // score — oval sitting on the bottom frame line
+  .cs-ability-group > input[id$='-input'] {
+    position: absolute !important;
+    left: 50% !important;
+    bottom: -11px !important;
+    width: 42px !important;
+    height: 24px !important;
+    margin: 0;
     padding: 0 !important;
-    border: 1px solid rgba(197, 49, 49, 0.55) !important;
-    border-radius: 2px !important;
-    background: rgba(8, 12, 16, 0.65) !important;
-    color: #fff !important;
+    border: 1.5px solid $ddb-red !important;
+    border-radius: 50% !important;
+    background: #10151a !important;
+    color: #e7edf1 !important;
     font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 26px !important;
-    line-height: 44px;
+    font-size: 14px !important;
     text-align: center;
+    transform: translateX(-50%);
+    z-index: 1;
   }
 
-  :is(
-    .cs-combat-speed-row,
-    .cs-combat-healing-row,
-    .cs-combat-ac-row,
-    .cs-stp-container,
-    .cs-spell-levels-row,
-    .cs-spell-slots-grid,
-    .cs-alch-chest-grid,
-    .cs-profession-grid
-  ) {
-    display: grid !important;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 8px;
+  // ── Right column tabbed panel (Útoky / Kouzla / Inventář / Vzhled) ──
+  .ddb-panel {
+    @include ddb-frame;
+    min-width: 0;
+    padding: 12px 18px 18px;
   }
 
-  .cs-combat-speed-row .cs-combat-field-wrap,
-  .cs-combat-ac-row .cs-combat-field-wrap {
-    grid-column: span 4;
+  .ddb-panel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--sheet-line);
   }
 
-  .cs-combat-healing-row .cs-combat-field-wrap {
-    grid-column: span 6;
+  .ddb-panel-tab {
+    position: relative;
+    padding: 8px 0 7px;
+    border: 0;
+    background: none;
+    color: #d8d2ca;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.15s;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: transparent;
+      transition: background 0.15s;
+    }
+
+    &:hover {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 1px solid $ddb-red-bright;
+      outline-offset: 2px;
+    }
   }
 
-  .cs-combat-armor-prof-row,
-  .cs-combat-prof-item,
-  .cs-weapon-prof-row,
+  .ddb-panel-tab--active {
+    color: #fff;
+
+    &::after {
+      background: $ddb-red;
+    }
+  }
+
+  .ddb-panel-section + .ddb-panel-section {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid var(--sheet-line);
+  }
+
+  // Beyond-style section caption: small red uppercase line
+  .ddb-panel .cs-section-title:not(.cs-sub-title) {
+    margin: 2px 0 10px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: $ddb-red-bright !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+  }
+
+  .ddb-panel :is(cs-weapons, cs-inventory, cs-spell-slots, second-page, third-page) {
+    padding: 0 !important;
+  }
+
+  // ── Saving throws (2 columns like Beyond) + passive senses ──
+  [data-section-key='saving-throws'] {
+    .cs-named-area {
+      margin: 6px 0 14px;
+      padding: 14px 8px 8px;
+      @include ddb-frame-plain;
+    }
+
+    .cs-named-area::before {
+      top: -9px;
+      left: 50%;
+      padding: 0 6px;
+      background: #141a20;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .cs-sub-title {
+      display: none !important;
+    }
+
+    .row {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+      margin: 0 !important;
+      --bs-gutter-x: 0;
+    }
+
+    .row > [class*='col'] {
+      width: auto !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+  }
+
   .cs-saving-row {
     display: flex !important;
     align-items: center;
-    gap: 8px;
+    gap: 2px;
+    min-width: 0;
   }
 
-  .cs-combat-armor-prof-row,
-  .cs-weapon-prof-row {
+  .cs-saving-row .roll-d20-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 34px 18px;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .cs-saving-row .roll-d20-wrap[data-short]::before {
+    content: attr(data-short);
+    min-width: 0;
+    overflow: hidden;
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :is(.cs-saving-row .roll-d20-wrap, .cs-skill-row .roll-d20-wrap) .field {
+    height: 26px;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    @include ddb-frame-plain(7px);
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 14px !important;
+    text-align: center !important;
+  }
+
+  :is(.cs-saving-row, .cs-skill-row) .roll-d20-btn {
+    width: 18px !important;
+    height: 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    font-size: 11px !important;
+    line-height: 1;
+    justify-content: center;
+    align-items: center;
+  }
+
+  // passive senses: [17] VNÍMÁNÍ — value box first, then the label
+  [data-area-label='Pasivní dovednosti'] .row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .cs-passive-field-wrap {
+    display: flex !important;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cs-passive-field-wrap[data-label]::before {
+    order: 2;
+    margin: 0;
+    color: #fff !important;
+    font-size: 10px;
+  }
+
+  .cs-passive-field-wrap .field {
+    width: 40px !important;
+    flex: 0 0 40px;
+    height: 26px;
+    margin: 0 !important;
+    padding: 0 !important;
+    @include ddb-frame-plain(7px);
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 14px !important;
+    text-align: center !important;
+  }
+
+  .cs-passive-field-wrap--custom .field:first-of-type {
+    order: 3;
+    flex: 1 1 auto;
+    width: auto !important;
+    text-align: left !important;
+    padding-left: 6px !important;
+  }
+
+  // ── Skills: Beyond list with dot · name · boxed bonus ──
+  .cs-skill-row {
+    display: grid !important;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    padding: 4px 2px;
+    border-bottom: 1px solid var(--sheet-line);
+  }
+
+  .cs-skill-row:last-child {
+    border-bottom: 0;
+  }
+
+  .cs-skill-row .roll-d20-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 46px 18px;
+    width: 100% !important;
+    gap: 6px;
+  }
+
+  .cs-skill-row .roll-d20-wrap[data-label]::before {
+    content: attr(data-label);
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sheet-ink);
+    font-family: 'Alegreya Sans', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 26px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ── Combat card: short strings only → one compact grid of small fields.
+  //    Max HP moved to the hit-points box (cs-ddb-vitals).
+  cs-combat-stats {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 6px 8px;
+    align-items: end;
+  }
+
+  :is(.cs-combat-speed-row, .cs-combat-healing-row, .cs-combat-ac-row) {
+    display: contents !important;
+  }
+
+  .cs-combat-field-wrap[data-label='Max bodů výdrže'] {
+    display: none !important;
+  }
+
+  .cs-combat-field-wrap {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .cs-combat-field-wrap[data-label]::before {
+    overflow: hidden;
+    font-size: 9px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cs-combat-field-wrap .field {
+    height: 26px;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    @include ddb-frame-plain(7px);
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 14px !important;
+    text-align: center !important;
+  }
+
+  cs-combat-stats > :is(.cs-section-title, .cs-combat-armor-prof-row) {
+    grid-column: 1 / -1;
+  }
+
+  .cs-combat-armor-prof-row {
+    display: flex !important;
     flex-wrap: wrap;
-    margin-top: 6px;
+    justify-content: center;
+    gap: 4px 14px;
+    margin-top: 4px;
+  }
+
+  .cs-combat-prof-item {
+    display: flex !important;
+    align-items: center;
   }
 
   .cs-combat-prof-label {
     display: inline !important;
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
     font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
-  .cs-stp-container,
-  .cs-alch-chest-grid {
+  // ── Checkboxes (pact magic, prepared spells…): Beyond square boxes ──
+  input.field.checkbox {
+    appearance: none;
+    position: relative !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1.5px solid rgba(231, 226, 219, 0.6) !important;
+    border-radius: 2px !important;
+    background: rgba(8, 12, 16, 0.6) !important;
+    filter: none !important;
+    cursor: pointer;
+
+    &::before,
+    &::after {
+      display: none !important;
+    }
+
+    &:checked {
+      border-color: $ddb-red !important;
+      background: $ddb-red !important;
+      box-shadow: inset 0 0 0 2px #10151a !important;
+    }
+
+    &:hover {
+      border-color: $ddb-red-bright !important;
+    }
+  }
+
+  .spell-prep-label {
+    color: var(--sheet-muted) !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 10px !important;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .spell-move-btn {
+    border: 1px solid var(--sheet-line) !important;
+    border-radius: 2px !important;
+    background: rgba(8, 12, 16, 0.6) !important;
+    color: var(--sheet-muted) !important;
+
+    &:hover:not(:disabled) {
+      border-color: $ddb-red !important;
+      color: #fff !important;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+
+  .cs-pact-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .cs-pact-row-label {
+    display: inline !important;
+    flex: 0 0 100%;
+    @include ddb-label;
+  }
+
+  .cs-pact-field {
+    flex: 1 1 140px;
+    width: auto !important;
+    margin: 0 6px 0 0 !important;
+  }
+
+  // ── Save / import: right-aligned action row under the tiles ──
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .ddb-layout {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  :is(.cs-save-btn, .cs-import-btn) {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    width: auto !important;
+    min-width: 0;
+    height: 34px;
+    margin: 14px 0 0 !important;
+    padding: 0 16px !important;
+    border: 1px solid $ddb-red !important;
+    border-radius: 3px !important;
+    background: rgba(10, 14, 18, 0.85) !important;
+    color: #fff !important;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 12px !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:hover {
+      background: $ddb-red !important;
+    }
+  }
+
+  .cs-save-btn {
+    margin-right: 64px !important; // keep clear of the floating action column
+    background: $ddb-red !important;
+
+    &:hover {
+      background: $ddb-red-bright !important;
+    }
+  }
+
+  // ── Kouzla: compact list (prepared · name · detail) ──
+  .ddb-spell-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+  }
+
+  .ddb-spell-row {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 2px;
+    border-bottom: 1px solid var(--sheet-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .ddb-spell-name {
+    height: 28px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 15px !important;
+
+    &:hover {
+      border-color: var(--sheet-line) !important;
+    }
+
+    &:focus {
+      border-color: $ddb-red !important;
+      background: var(--sheet-field) !important;
+    }
+  }
+
+  .ddb-spell-detail {
+    display: inline-flex;
+    width: 30px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--sheet-line);
+    border-radius: 2px;
+    background: rgba(8, 12, 16, 0.6);
+    color: $ddb-red-bright;
+    cursor: pointer;
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: $ddb-red;
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+  }
+
+  // ── Inventář: two columns, vault button hidden ──
+  .cs-player-items-btn {
+    display: none !important;
+  }
+
+  cs-inventory {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 0 12px;
+  }
+
+  cs-inventory > :not(.inventory-item) {
+    grid-column: 1 / -1;
+  }
+
+  cs-inventory > .inventory-item:nth-of-type(-n + 10) {
+    grid-column: 1;
+  }
+
+  cs-inventory > .inventory-item:nth-of-type(n + 11) {
+    grid-column: 2;
+  }
+
+  // ── Tabbed panel: capped height, the body scrolls ──
+  .ddb-panel-body {
+    max-height: max(480px, calc(100svh - 190px));
+    overflow-y: auto;
+    padding-right: 6px;
+    // default chaining: at the top/bottom (or with nothing to scroll) the wheel
+    // continues to the page scrollbar
+    overscroll-behavior: auto;
+  }
+
+  // ── Languages / features ──
+  .cs-lang-field-wrap {
+    margin-bottom: 8px;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Shared pieces used by the character AND the party sheet
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond :is(character-sheet, group-sheet) {
+  :is(.cs-stp-container, .cs-alch-chest-grid) {
     display: flex !important;
     flex-direction: column;
   }
@@ -403,7 +1265,6 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     margin: 10px 0;
     padding: 14px 10px 10px;
     border: 1px solid var(--sheet-line);
-    background: color-mix(in srgb, var(--sheet-accent), transparent 96%);
   }
 
   .cs-named-area::before,
@@ -412,12 +1273,9 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     top: -8px;
     left: 10px;
     padding: 0 5px;
-    background: var(--sheet-surface);
-    color: var(--sheet-muted);
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    background: #141a20;
+    @include ddb-label;
     font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .cs-named-area::before {
@@ -426,57 +1284,6 @@ html.ui-beyond :is(character-sheet, group-sheet) {
 
   .cs-pact-magic-area::before {
     content: 'Magie paktu';
-  }
-
-  .cs-spell-level-wrap,
-  .cs-spell-level-col {
-    display: flex !important;
-    flex-direction: column;
-    grid-column: span 4;
-    gap: 4px;
-    align-items: center;
-  }
-
-  .cs-alch-chest-row {
-    display: flex !important;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-
-  .cs-skill-row {
-    display: grid !important;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    padding: 3px 5px;
-    border-bottom: 1px solid var(--sheet-line);
-  }
-
-  .cs-skill-row .roll-d20-wrap {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 54px 28px;
-    width: 100% !important;
-    gap: 5px;
-  }
-
-  .cs-skill-row .roll-d20-wrap[data-label]::before {
-    content: attr(data-label);
-    min-width: 0;
-    overflow: hidden;
-    color: var(--sheet-ink);
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 11px;
-    line-height: 30px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .cs-skill-row .roll-d20-wrap .field {
-    margin: 0;
-    color: var(--sheet-accent-bright) !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 15px !important;
-    text-align: center !important;
   }
 
   .cs-weapon-row {
@@ -495,13 +1302,21 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     grid-column: 1 / -1;
   }
 
+  .cs-weapon-prof-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
   .char-img-wrap {
     height: 300px !important;
   }
 
   .cs-sp-appearance-grid {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 8px;
   }
 
@@ -551,57 +1366,7 @@ html.ui-beyond :is(character-sheet, group-sheet) {
   .spell-row[placeholder='Str.'] { grid-column: span 4; }
   .spell-row[placeholder='Poznámka'] { grid-column: 1 / -1; }
 
-  .gs-section {
-    display: block !important;
-    box-sizing: border-box;
-    padding: 12px !important;
-    border: 1px solid var(--sheet-line);
-  }
-
-  .cs-main-title {
-    margin: 0 0 12px !important;
-    padding: 10px 2px 12px !important;
-    color: var(--sheet-accent-bright) !important;
-    border: 0 !important;
-    border-bottom: 1px solid var(--sheet-line) !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    letter-spacing: 0.08em !important;
-    text-shadow: none !important;
-  }
-
-  .cs-collapse-all-wrap {
-    right: 10px;
-  }
-
-  .cs-collapse-all-btn {
-    width: auto !important;
-    min-width: 108px;
-    height: 32px;
-    gap: 7px;
-    padding: 0 11px !important;
-    border: 1px solid color-mix(in srgb, var(--sheet-accent), white 12%) !important;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--sheet-panel), transparent 8%) !important;
-    color: var(--sheet-accent-bright) !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  }
-
-  .cs-collapse-all-label {
-    display: inline;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  form {
-    padding: 0 0 88px !important;
-  }
-
+  // ── Party sheet ──
   .cs-drop-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
@@ -609,14 +1374,7 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     align-items: start;
   }
 
-  [data-section-key='ability-scores'] {
-    grid-column: 1 / -1;
-  }
-
   :is(
-    [data-section-key='top-info'],
-    [data-section-key='second-page'],
-    [data-section-key='third-page'],
     [data-section-key='gs-background'],
     [data-section-key='gs-inventory'],
     [data-section-key='gs-reputation']
@@ -624,61 +1382,12 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     grid-column: 1 / -1;
   }
 
-  :is(
-    cs-top-info,
-    cs-ability-scores,
-    cs-combat-stats,
-    cs-saving-throws-passive,
-    cs-spell-slots,
-    cs-skills,
-    cs-weapons,
-    cs-languages,
-    cs-inventory,
-    second-page,
-    third-page,
-    .gs-section
-  ) {
+  .gs-section {
+    display: block !important;
+    box-sizing: border-box;
+    padding: 12px !important;
     background: transparent !important;
-    border-color: var(--sheet-line) !important;
-    color: var(--sheet-ink);
-  }
-
-  :is(.field, select.field, .textarea) {
-    background: var(--sheet-field) !important;
-    border: 1px solid var(--sheet-line) !important;
-    color: var(--sheet-ink) !important;
-    border-radius: 2px !important;
-    font-family: 'Alegreya Sans', Arial, sans-serif !important;
-    font-weight: 500 !important;
-    box-shadow: none !important;
-  }
-
-  .field:focus {
-    border-color: var(--sheet-accent) !important;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sheet-accent), transparent 70%) !important;
-  }
-
-  .field::placeholder {
-    color: color-mix(in srgb, var(--sheet-muted), transparent 28%) !important;
-  }
-
-  .cs-section-title {
-    color: var(--sheet-accent) !important;
-    border-bottom-color: var(--sheet-line) !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    text-shadow: none !important;
-  }
-
-  :is(
-    [data-label]::before,
-    .cs-ability-label,
-    .cs-combat-prof-label,
-    .cs-slot-level-label,
-    .cs-spell-level-wrap .label,
-    .cs-spell-level-wrap[data-label]::before,
-    .spell-prep-label
-  ) {
-    color: var(--sheet-muted) !important;
+    border: 0 !important;
   }
 
   .gs-row {
@@ -697,97 +1406,297 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     min-height: 280px;
     height: 46vh !important;
   }
-
-  :is(.cs-save-btn, .cs-import-btn) {
-    position: fixed;
-    top: auto !important;
-    right: 22px !important;
-    bottom: 18px;
-    z-index: 20;
-    width: auto !important;
-    min-width: 138px;
-    padding: 9px 14px !important;
-    border-color: var(--sheet-accent) !important;
-    background: var(--sheet-accent) !important;
-    color: white !important;
-  }
-
-  .cs-import-btn {
-    right: 176px !important;
-  }
-
-  // ── Proficiency indicator: D&D Beyond radio-dot (empty → filled → ring = expertise) ──
-  .field.ability-zdatnost-checkbox {
-    position: relative !important;
-    width: 16px !important;
-    height: 16px !important;
-    margin: 4px !important;
-    padding: 0 !important;
-    border: 2px solid color-mix(in srgb, var(--sheet-muted), transparent 20%) !important;
-    border-radius: 50% !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  // neutralise the legacy star pseudo-elements entirely
-  .field.ability-zdatnost-checkbox::before,
-  .field.ability-zdatnost-checkbox::after {
-    content: '' !important;
-    display: none !important;
-    clip-path: none !important;
-    background: transparent !important;
-    border: 0 !important;
-  }
-
-  // proficient → solid red dot
-  .field.ability-zdatnost-checkbox.ability-zdatnost--checked {
-    border-color: #c53131 !important;
-    background: #c53131 !important;
-  }
-
-  // expertise → solid red dot with a surrounding ring
-  .field.ability-zdatnost-checkbox.ability-zdatnost--expertise {
-    border-color: #c53131 !important;
-    background: #c53131 !important;
-    box-shadow:
-      0 0 0 2px var(--sheet-surface),
-      0 0 0 4px #c53131 !important;
-  }
-
-  // ── SKILLS: authentic D&D Beyond ornamental frame ──
-  [data-section-key='skills'] {
-    border: 0 !important;
-    border-radius: 0 !important;
-    background:
-      url('/character-sheets/ddb-frame.svg') center / 100% 100% no-repeat,
-      var(--sheet-surface) !important;
-    box-shadow: none !important;
-    padding: 12px 14px !important;
-    overflow: visible !important;
-  }
-
-  [data-section-key='skills'] .cs-coll-header,
-  [data-section-key='skills'] .cs-coll-body,
-  [data-section-key='skills'] cs-skills {
-    background: transparent !important;
-    border: 0 !important;
-  }
 }
 
-html.ui-beyond character-sheet.theme-dark,
-html.ui-beyond group-sheet.theme-dark {
-  .textarea {
-    --rt-text-color: #eee9e2;
-    --rt-caret-color: var(--sheet-accent-bright);
+// ═══════════════════════════════════════════════════════════════════
+// Spell slots & alchemist chest — Čistý 2 custom design
+// (markup only rendered in ui-beyond, see cs-spell-slots.component.ts)
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond :is(character-sheet, group-sheet) {
+  .ddb-casting {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .ddb-casting-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 6px 8px;
+    @include ddb-frame-plain;
+  }
+
+  .ddb-casting-input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 20px;
+    text-align: center;
+    outline: none;
+
+    &::placeholder {
+      color: var(--sheet-muted);
+    }
+
+    &:focus {
+      color: $ddb-red-bright;
+    }
+  }
+
+  .ddb-casting-label {
+    @include ddb-label;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  .ddb-slots,
+  .ddb-chest {
+    margin-bottom: 14px;
+  }
+
+  .ddb-slots-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--sheet-line);
+  }
+
+  .ddb-subhead {
+    color: $ddb-red-bright;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ddb-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .ddb-chest--closed .ddb-slots-head {
+    margin-bottom: 0;
+  }
+
+  .ddb-info-btn {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sheet-muted);
+    cursor: pointer;
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .ddb-slots-levels {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .ddb-level-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+
+    span {
+      @include ddb-label;
+      font-size: 9px;
+    }
+
+    input {
+      width: 42px;
+      height: 24px;
+      padding: 0 2px;
+      border: 1px solid var(--sheet-line);
+      border-radius: 2px;
+      background: var(--sheet-field);
+      color: #fff;
+      font-family: 'Oswald', 'Arial Narrow', sans-serif;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      appearance: textfield;
+
+      &:focus {
+        border-color: $ddb-red;
+      }
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+    }
+  }
+
+  .ddb-slot-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ddb-slot-row {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 2px;
+    border-bottom: 1px solid var(--sheet-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .ddb-slot-row-label {
+    color: #fff;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ddb-slot-row-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ddb-slot-row-count {
+    @include ddb-label;
+    font-size: 10px;
+  }
+
+  // One slot: empty → used (×) → marked (filled) → empty
+  :is(.ddb-slot, .ddb-chest-cell) {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1.5px solid rgba(231, 226, 219, 0.6);
+    border-radius: 2px;
+    background: rgba(8, 12, 16, 0.6);
+    cursor: pointer;
+    transition:
+      border-color 0.12s,
+      background 0.12s;
+
+    &:hover:not(:disabled) {
+      border-color: $ddb-red-bright;
+    }
+
+    &:focus-visible {
+      outline: 1px solid $ddb-red-bright;
+      outline-offset: 2px;
+    }
+
+    &[data-state='cross'] {
+      border-color: $ddb-red;
+
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 74%;
+        height: 2px;
+        border-radius: 1px;
+        background: $ddb-red-bright;
+      }
+
+      &::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+
+      &::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+    }
+
+    &[data-state='filled'] {
+      border-color: $ddb-red;
+      background: $ddb-red;
+      box-shadow: inset 0 0 0 2px #10151a;
+    }
+  }
+
+  .ddb-slot--pact {
+    border-style: dashed;
+  }
+
+  .ddb-empty {
+    margin: 4px 0 0;
+    color: var(--sheet-muted);
+    font-family: 'Alegreya Sans', Arial, sans-serif;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  // Alchemist chest: the classic 5 × 4 square
+  .ddb-chest-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 30px);
+    gap: 6px;
+    width: max-content;
+    padding: 10px;
+    @include ddb-frame-plain;
+  }
+
+  .ddb-chest-cell {
+    width: 30px;
+    height: 30px;
+
+    &:disabled {
+      border: 1px dashed rgba(176, 184, 192, 0.18);
+      background: transparent;
+      cursor: default;
+    }
   }
 }
 
 @media (max-width: 575px) {
   html.ui-beyond :is(character-sheet, group-sheet) {
-    padding-inline: 4px !important;
+    padding-inline: 2px !important;
 
     .cs-main-title {
-      padding-inline: 44px !important;
       font-size: 17px !important;
     }
 
@@ -799,18 +1708,6 @@ html.ui-beyond group-sheet.theme-dark {
     .gs-row {
       flex-direction: column;
       align-items: stretch;
-    }
-
-    cs-top-info {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    cs-ability-scores {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-
-    .cs-sp-appearance-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .cs-import-btn {

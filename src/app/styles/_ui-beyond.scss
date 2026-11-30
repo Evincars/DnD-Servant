@@ -1,0 +1,1063 @@
+// ═══════════════════════════════════════════════════════════════════
+// UI STYLE: ČISTÝ 2 — whole-app D&D Beyond look
+// Active when <html> has the `ui-beyond` class (Settings → Vzhled).
+// Matches the Čistý 2 character sheet (_sheet-beyond.scss): near-black
+// slate surfaces over the wallpaper, Beyond red accents, Oswald captions
+// and Alegreya Sans text. The wallpaper stays visible behind everything.
+// `:not(#_)` adds id-level specificity so these rules beat components'
+// own `!important` / `::ng-deep` styles (same trick as _ui-plain.scss).
+// ═══════════════════════════════════════════════════════════════════
+@use '@angular/material' as mat;
+
+$b-red: #c53131;
+$b-red-bright: #f05a61;
+$b-bg: #0b0e11;
+$b-panel: #12171c;
+$b-panel-alt: #1a2027;
+$b-surface: rgba(14, 18, 22, 0.9);
+$b-line: rgba(176, 184, 192, 0.2);
+$b-line-strong: rgba(176, 184, 192, 0.38);
+$b-ink: #e7e2db;
+$b-muted: #aaa39b;
+$b-field: rgba(8, 12, 16, 0.6);
+$b-display: 'Oswald', 'Arial Narrow', sans-serif;
+$b-body: 'Alegreya Sans', Arial, sans-serif;
+
+// D&D Beyond-like d20 glyph for the dice button
+$b-d20: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f05a61' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 1.8 20.8 6.9v10.2L12 22.2 3.2 17.1V6.9z'/%3E%3Cpath d='M12 6.5 6.8 15.6h10.4z'/%3E%3Cpath d='M12 1.8v4.7M3.2 6.9l3.6 8.7M20.8 6.9l-3.6 8.7M3.2 17.1l3.6-1.5M20.8 17.1l-3.6-1.5M12 22.2l-5.2-6.6M12 22.2l5.2-6.6'/%3E%3C/svg%3E");
+
+@mixin b-frame($size: 20px) {
+  border: 1px solid transparent !important;
+  border-image: url('/character-sheets/ddb-box.svg') 20 fill / #{$size} / 0 stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+@mixin b-caption {
+  font-family: $b-display !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase;
+}
+
+@mixin b-button {
+  border: 1px solid $b-line-strong !important;
+  border-radius: 3px !important;
+  background: $b-field !important;
+  color: $b-ink !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+
+  &:hover:not(:disabled) {
+    border-color: $b-red !important;
+    color: #fff !important;
+  }
+}
+
+@mixin b-button-primary {
+  border: 1px solid $b-red !important;
+  border-radius: 3px !important;
+  background: $b-red !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+
+  &:hover:not(:disabled) {
+    background: $b-red-bright !important;
+    border-color: $b-red-bright !important;
+  }
+}
+
+html.ui-beyond {
+  @include mat.tabs-overrides(
+    (
+      active-indicator-color: $b-red,
+      active-focus-indicator-color: $b-red,
+      active-hover-indicator-color: $b-red-bright,
+      active-indicator-height: 2px,
+      label-text-font: 'Oswald',
+      label-text-weight: 500,
+    )
+  );
+
+  ::selection {
+    background: rgba(197, 49, 49, 0.55);
+    color: #fff;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SHELL: toolbar, sidenav, back-to-top
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond:not(#_) {
+  mat-toolbar.toolbar,
+  .toolbar {
+    background: $b-bg !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow:
+      0 1px 0 rgba(197, 49, 49, 0.75),
+      0 6px 22px rgba(0, 0, 0, 0.6) !important;
+    color: $b-ink !important;
+
+    &::after {
+      display: none !important;
+    }
+
+    span {
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+  }
+
+  .toolbar-servant-text {
+    font-family: $b-display !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase;
+  }
+
+  // Round, borderless icon buttons like the Beyond header
+  .github-link,
+  .donate-btn,
+  .settings-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+
+  .toolbar-icon,
+  .menu-btn,
+  .toolbar-action-btn,
+  .backup-button-icon {
+    color: #d8d2ca !important;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+
+  .settings-btn:hover .toolbar-icon,
+  .donate-btn:hover .donate-icon,
+  .github-link:hover .toolbar-icon,
+  .toolbar-icon:hover {
+    transform: none !important;
+    filter: none !important;
+    color: #fff !important;
+  }
+
+  .donate-btn .donate-icon {
+    color: $b-red-bright !important;
+  }
+
+  .menu-btn:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #fff !important;
+  }
+
+  // "Přihlásit" / "Odhlásit" → Beyond red button
+  .toolbar .link.token,
+  .mobile-menu-link.token {
+    padding: 6px 14px !important;
+    @include b-button-primary;
+    font-family: $b-display !important;
+    font-size: 11px !important;
+    letter-spacing: 0.1em !important;
+    text-decoration: none !important;
+    text-transform: uppercase;
+  }
+
+  .author-link {
+    color: $b-muted !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.06em;
+
+    &:hover {
+      color: #fff !important;
+    }
+  }
+
+  .username,
+  .mobile-menu-username {
+    color: #fff !important;
+    font-family: $b-display !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.05em;
+    text-shadow: none !important;
+  }
+
+  .mobile-menu-dropdown {
+    border: 1px solid $b-line-strong !important;
+    border-top: 2px solid $b-red !important;
+    border-radius: 0 0 3px 3px !important;
+    background: $b-panel !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .mobile-menu-divider {
+    background: $b-line !important;
+  }
+
+  // ── Sidenav ──
+  .sidenav {
+    background: $b-panel !important;
+    box-shadow:
+      inset -1px 0 0 $b-line,
+      6px 0 30px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .sidenav__top-strip,
+  .sidenav__bottom-strip,
+  .sidenav__gem,
+  .sidenav__divider {
+    display: none !important;
+  }
+
+  .sidenav__logo-wrap {
+    border-bottom: 1px solid $b-line !important;
+    background: $b-bg !important;
+  }
+
+  .sidenav__title {
+    color: #fff !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.14em !important;
+    text-shadow: none !important;
+    text-transform: uppercase;
+  }
+
+  .sidenav__subtitle {
+    color: $b-muted !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+  }
+
+  .sidenav__link {
+    border: 0 !important;
+    border-left: 3px solid transparent !important;
+    border-bottom: 1px solid rgba(176, 184, 192, 0.08) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: $b-ink !important;
+    transform: none !important;
+
+    &:hover {
+      border-left-color: $b-red !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #fff !important;
+    }
+  }
+
+  .sidenav__link-label {
+    color: inherit !important;
+    font-family: $b-display !important;
+    font-size: 14px !important;
+    letter-spacing: 0.07em !important;
+    text-shadow: none !important;
+    text-transform: uppercase;
+  }
+
+  .sidenav__link-icon,
+  .sidenav__link-icon mat-icon {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: $b-red-bright !important;
+  }
+
+  .sidenav__link-arrow {
+    color: $b-muted !important;
+  }
+
+  // ── Floating buttons (back to top, sheet scroll / save) ──
+  .back-to-top,
+  .cs-fab-btn {
+    border: 1.5px solid $b-red !important;
+    background: $b-panel !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55) !important;
+    backdrop-filter: none !important;
+
+    &:hover {
+      background: $b-panel-alt !important;
+      border-color: $b-red-bright !important;
+    }
+  }
+
+  .cs-fab-btn--save {
+    background: $b-red !important;
+
+    &:hover {
+      background: $b-red-bright !important;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB BARS (character sheet tabs, DM page, sub-tabs inside pages)
+// Beyond: white uppercase Oswald labels, red 2px underline when active
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond:not(#_):not(#_) {
+  .mat-mdc-tab-header {
+    border: 1px solid transparent !important;
+    border-bottom: 1px solid $b-line !important;
+    background: rgba(11, 14, 17, 0.92) !important;
+    box-shadow: none !important;
+  }
+
+  .mat-mdc-tab {
+    background: transparent !important;
+
+    .mdc-tab__content {
+      background: transparent !important;
+      box-shadow: inset 0 -2px 0 transparent !important;
+    }
+
+    .mdc-tab__text-label {
+      color: #cfc9c1 !important;
+      font-family: $b-display !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.07em !important;
+      text-shadow: none !important;
+      text-transform: uppercase !important;
+    }
+
+    &:hover:not(.mdc-tab--active) .mdc-tab__text-label {
+      color: #fff !important;
+    }
+  }
+
+  .mat-mdc-tab.mdc-tab--active {
+    .mdc-tab__content {
+      background: transparent !important;
+      box-shadow: inset 0 -2px 0 $b-red !important;
+    }
+
+    .mdc-tab__text-label {
+      color: #fff !important;
+    }
+  }
+
+  .mat-mdc-tab-header-pagination {
+    border: 0 !important;
+    background: rgba(11, 14, 17, 0.95) !important;
+    color: #fff !important;
+  }
+
+  .mat-mdc-tab-header-pagination-chevron {
+    border-color: #fff !important;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DICE ROLLER — round d20 button bottom-left + dark tray
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond:not(#_) {
+  .dr-tab {
+    top: auto !important;
+    bottom: 20px !important;
+    left: 20px !important;
+    width: 56px !important;
+    height: 56px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border: 2px solid $b-red !important;
+    border-radius: 50% !important;
+    background: $b-d20 center / 30px 30px no-repeat, $b-panel !important;
+    box-shadow:
+      0 0 0 3px rgba(11, 14, 17, 0.85),
+      0 6px 18px rgba(0, 0, 0, 0.6) !important;
+    transform: none !important;
+    transition:
+      border-color 0.15s,
+      transform 0.15s !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+    }
+
+    &:hover,
+    &--open {
+      border-color: $b-red-bright !important;
+      background: $b-d20 center / 30px 30px no-repeat, $b-panel-alt !important;
+      transform: scale(1.05) !important;
+    }
+  }
+
+  .dr-tab__icon,
+  .dr-tab__label {
+    display: none !important;
+  }
+
+  // keep the dice row clear of the round d20 button sitting over the tray
+  .dr-tray .dr-roll-area,
+  .dr-tray .dr-picker,
+  .dr-tray .dr-history {
+    padding-left: 88px !important;
+  }
+
+  .dr-tray__topbar {
+    border-color: $b-line !important;
+    background: $b-bg !important;
+    background-image: none !important;
+  }
+
+  .dr-tray,
+  .dr-hist-modal__panel {
+    border: 0 !important;
+    border-top: 2px solid $b-red !important;
+    background: $b-panel !important;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8) !important;
+
+    &::before {
+      display: none !important;
+    }
+  }
+
+  :is(.dr-tray__title, .dr-hist-modal__title, .dr-total__label) {
+    color: #fff !important;
+    @include b-caption;
+    text-shadow: none !important;
+  }
+
+  .dr-total__value {
+    color: #fff !important;
+    font-family: $b-display !important;
+    text-shadow: none !important;
+  }
+
+  .dr-roll-btn {
+    @include b-button-primary;
+    font-family: $b-display !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :is(.dr-btn, .dr-tray__close, .dr-hist-modal__close, .dr-die-ctrl) {
+    @include b-button;
+  }
+
+  .dr-die {
+    border-color: $b-line-strong !important;
+    background: $b-field !important;
+    box-shadow: none !important;
+
+    &:hover {
+      border-color: $b-red !important;
+    }
+  }
+
+  :is(.dr-die__label, .dr-die__count, .dr-history__entry-total) {
+    color: #fff !important;
+    text-shadow: none !important;
+  }
+
+  :is(.dr-history__entry, .dr-history__entry-text, .dr-history__entry-time, .dr-tray__queued-label) {
+    border-color: $b-line !important;
+    color: $b-muted !important;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DIALOGS — dark Beyond panes: black header with red line
+// ═══════════════════════════════════════════════════════════════════
+html.ui-beyond:not(#_) {
+  .cdk-overlay-backdrop.cdk-overlay-dark-backdrop,
+  .sd-dialog-backdrop,
+  .cp-dialog-backdrop,
+  .import-data-dialog-backdrop {
+    background: rgba(5, 7, 9, 0.78) !important;
+  }
+
+  .mat-mdc-dialog-surface {
+    border: 1px solid $b-line-strong !important;
+    border-radius: 3px !important;
+    background: $b-panel !important;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75) !important;
+  }
+
+  // Dialogs that paint their own panel inside a transparent surface
+  :is(.sd-dialog-panel, .cp-dialog-panel, .import-data-dialog-panel) :is(.mat-mdc-dialog-surface, .mdc-dialog__surface) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :is(.sd-panel, .dn-panel, .rn-panel, .al-panel, .cp-panel, .id-panel) {
+    border: 1px solid $b-line-strong !important;
+    border-top: 3px solid $b-red !important;
+    border-radius: 3px !important;
+    background: $b-panel !important;
+    background-image: none !important;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75) !important;
+  }
+
+  :is(.dialog-title, .mat-mdc-dialog-title, .sd-header, .dn-header, .rn-header, .cp-header, .id-header) {
+    border-bottom: 1px solid rgba(197, 49, 49, 0.7) !important;
+    background: $b-bg !important;
+    background-image: none !important;
+    color: #fff !important;
+    @include b-caption;
+    text-shadow: none !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+    }
+
+    button {
+      border: 1px solid $b-line-strong !important;
+      border-radius: 3px !important;
+      background: transparent !important;
+      color: $b-ink !important;
+
+      &:hover {
+        border-color: $b-red !important;
+        color: #fff !important;
+      }
+    }
+  }
+
+  :is(.sd-title, .rn-title, .dn-title) {
+    color: #fff !important;
+    @include b-caption;
+    text-shadow: none !important;
+  }
+
+  .sd-version-bar {
+    border-color: $b-line !important;
+    background: $b-bg !important;
+  }
+
+  .sd-section-label {
+    color: $b-red-bright !important;
+    @include b-caption;
+  }
+
+  :is(.sd-col-sep, .sd-divider) {
+    background: $b-line !important;
+  }
+
+  .sd-btn,
+  .sd-shortcut-row {
+    @include b-button;
+  }
+
+  .sd-btn.sd-btn--active {
+    border-color: $b-red !important;
+    background: rgba(197, 49, 49, 0.16) !important;
+    color: #fff !important;
+  }
+
+  :is(.sd-btn-label) {
+    color: inherit !important;
+  }
+
+  :is(.sd-btn-sub, .sd-shortcut-desc) {
+    color: $b-muted !important;
+  }
+
+  :is(.sd-panel, .cp-panel) kbd,
+  .sd-gesture-swipe,
+  .sd-version-badge {
+    border: 1px solid $b-line-strong !important;
+    border-radius: 3px !important;
+    background: $b-field !important;
+    box-shadow: none !important;
+    color: $b-ink !important;
+  }
+
+  mat-dialog-content.dialog-content,
+  .mat-mdc-dialog-content {
+    color: $b-ink !important;
+  }
+
+  .mat-mdc-dialog-actions .mat-mdc-button-base:not(:disabled) {
+    color: #fff !important;
+  }
+
+  // ── Tooltip & snackbar ──
+  .mat-mdc-tooltip .mdc-tooltip__surface {
+    border: 1px solid $b-line-strong !important;
+    border-radius: 3px !important;
+    background: $b-panel-alt !important;
+    color: $b-ink !important;
+    font-family: $b-body !important;
+    font-size: 13px !important;
+  }
+
+  .mat-mdc-snack-bar-container .mdc-snackbar__surface {
+    border: 1px solid $b-line-strong !important;
+    border-left: 3px solid $b-red !important;
+    border-radius: 3px !important;
+    background: $b-panel !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+
+    &::before {
+      display: none !important;
+    }
+  }
+
+  .mat-mdc-snack-bar-container .mat-mdc-snack-bar-label {
+    color: $b-ink !important;
+    font-family: $b-body !important;
+  }
+
+  .snackbar--success .mdc-snackbar__surface {
+    border-left-color: #4f9a55 !important;
+  }
+
+  // ── Scrollbar ──
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: $b-bg !important;
+    border: none !important;
+  }
+
+  ::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-thumb:horizontal {
+    border: none !important;
+    border-radius: 3px !important;
+    background: #3a434c !important;
+
+    &:hover {
+      background: $b-red !important;
+    }
+  }
+
+  * {
+    scrollbar-color: #3a434c $b-bg;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// APP PAGES (Iniciativa, Kouzla, Lektvary, Questy, Wiki, Poznámky,
+// PH nástroje…) — dark readable panel over the wallpaper + the sheet's
+// fonts and colours instead of the brown / gold ornate palette
+// ═══════════════════════════════════════════════════════════════════
+$b-tab-pages: 'spells-tab, wiki-tab, potions-tab, quests-tab, initiative-tracker, notes-sheet';
+$b-route-pages: 'lib-dm-page-feature, dm-page, dm-screen, dnd-database-search, help-and-tips, contact';
+$b-pages: '#{$b-tab-pages}, #{$b-route-pages}';
+$b-dialogs: '.mat-mdc-dialog-surface, .cp-panel, .dn-panel, .rn-panel, .al-panel, .id-panel';
+
+html.ui-beyond:not(#_):not(#_) {
+  :is(#{$b-tab-pages}) {
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 14px 18px !important;
+    @include b-frame;
+    color: $b-ink;
+  }
+
+  :is(#{$b-route-pages}) {
+    display: block;
+    box-sizing: border-box;
+    padding: 14px 18px !important;
+    @include b-frame;
+    color: $b-ink;
+  }
+}
+
+html.ui-beyond:not(#_):not(#_) :is(#{$b-pages}, #{$b-dialogs}) {
+  // Fonts: the sheet's Alegreya Sans everywhere except icon fonts / SVG
+  :not(mat-icon, .mat-icon, [class*='material-symbols'], [class*='material-icons'], svg, svg *, code, pre, kbd) {
+    font-family: $b-body !important;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6, th, .school-heading, [class*='section-title'], [class*='panel-title'], [class$='-title'], [class*='heading']) {
+    font-family: $b-display !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.05em;
+    text-shadow: none !important;
+  }
+
+  :is(h1, h2, h3) {
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor !important;
+    background-image: none !important;
+  }
+
+  :is(h4, h5, h6, .school-heading, [class*='section-title'], [class*='panel-title']) {
+    color: $b-red-bright !important;
+    text-transform: uppercase;
+  }
+
+  // Table headers, field labels: Beyond muted captions
+  :is(th, label, .filter-label, [class*='-label']:not(button, [class*='btn'])) {
+    color: $b-muted !important;
+  }
+
+  th {
+    border-color: $b-line !important;
+    background: transparent !important;
+    font-size: 12px !important;
+    text-transform: uppercase;
+  }
+
+  :is(td, tr) {
+    border-color: $b-line !important;
+  }
+
+  // Inputs
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select) {
+    border: 1px solid $b-line !important;
+    border-radius: 3px !important;
+    background: $b-field !important;
+    box-shadow: none !important;
+    color: $b-ink !important;
+
+    &:focus {
+      border-color: $b-red !important;
+      outline: none !important;
+    }
+
+    &::placeholder {
+      color: color-mix(in srgb, #{$b-muted}, transparent 30%) !important;
+    }
+  }
+
+  :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: $b-red;
+  }
+
+  // Search wrappers that draw the input border themselves
+  :is(.search-row, [class*='search-wrap'], [class*='search-box']) {
+    border-color: $b-line !important;
+    background: $b-field !important;
+    box-shadow: none !important;
+  }
+
+  // Filter chips / toggle buttons
+  :is(.pt-filter-btn, .dnd-filter-btn, [class*='filter-btn'], [class*='chip']) {
+    border: 1px solid $b-line !important;
+    border-radius: 3px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #cfc9c1 !important;
+
+    &:hover {
+      border-color: $b-line-strong !important;
+      color: #fff !important;
+    }
+
+    &:is(.active, [class*='--active'], .selected) {
+      border-color: $b-red !important;
+      background: rgba(197, 49, 49, 0.18) !important;
+      color: #fff !important;
+    }
+  }
+
+  // Generic buttons
+  :is([class*='-btn'], [class*='btn-']):not(
+      [class*='filter-btn'],
+      [class*='chip'],
+      .mat-mdc-button-base,
+      [class*='icon-btn'],
+      [class*='close'],
+      [class*='hp-'],
+      [class*='dmg'],
+      [class*='heal']
+    ) {
+    border-color: $b-line-strong !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  :is(.pt-gen-btn, [class*='primary'], [class*='add-btn'], [class*='save-btn']) {
+    @include b-button-primary;
+  }
+
+  // Cards / list tiles — dark slate, neutral border, red on hover
+  :is(.spell-card, [class*='-card']:not([class*='card-'], mat-card), .note-panel, .quest-card) {
+    border-color: $b-line !important;
+    background: rgba(8, 12, 16, 0.55) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+
+    &:hover {
+      border-color: rgba(197, 49, 49, 0.7) !important;
+      transform: none !important;
+    }
+  }
+
+  .add-to-sheet-btn {
+    border-color: $b-line !important;
+    background: transparent !important;
+    color: $b-muted !important;
+
+    &:hover {
+      border-color: $b-red !important;
+      color: #fff !important;
+    }
+  }
+
+  // Level / count badges
+  :is(.badge-level, .sc-badge--level, .spells-count) {
+    border-color: $b-line-strong !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: $b-ink !important;
+  }
+
+  // Duration / tag pills → Beyond red tint
+  :is(.pt-duration, .pt-tag:not([data-rarity])) {
+    border-color: rgba(197, 49, 49, 0.5) !important;
+    background: rgba(197, 49, 49, 0.14) !important;
+    color: #f3cccc !important;
+  }
+
+  // Panels / headers that used brown gradients
+  :is(.panel-header, [class*='toolbar']:not(mat-toolbar, .rt-toolbar), [class*='-header']:not(th, .mat-mdc-tab-header, [class*='mdc'], .dlg-header)) {
+    border-color: $b-line !important;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  // Floating surfaces need a solid panel
+  :is(
+    .sidebar,
+    .dropdown,
+    .tag-suggestions,
+    .help-nav,
+    .pt-modal,
+    .confirm-dialog,
+    .it-init-dialog,
+    .share-dialog,
+    .lightbox-container,
+    .rt-toolbar,
+    .spell-dropdown,
+    .item-preview
+  ) {
+    border-color: $b-line-strong !important;
+    background-color: $b-panel !important;
+    background-image: none !important;
+  }
+
+  :is(.wiki-backdrop, .pt-modal-backdrop, .confirm-backdrop, .it-init-backdrop, .share-backdrop, .lightbox-backdrop) {
+    background-color: rgba(5, 7, 9, 0.8) !important;
+  }
+
+  a:not([class]) {
+    color: $b-red-bright !important;
+  }
+
+  hr {
+    border-color: $b-line !important;
+  }
+}
+
+// ── Page-specific leftovers of the gold palette ──────────────────────
+html.ui-beyond:not(#_):not(#_) :is(#{$b-pages}) {
+  // In-page tab strips (Lektvary: Tabulka / Pravidla …)
+  :is(.pt-tab, [class*='view-tab'], [class*='subtab']) {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #cfc9c1 !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    &.active {
+      box-shadow: inset 0 -2px 0 $b-red !important;
+      color: #fff !important;
+    }
+  }
+
+  :is(.pt-name, .wiki-body strong, .wiki-body b, .cc-name) {
+    color: #fff !important;
+  }
+
+  // Wiki chrome
+  :is(.wiki-root, .wiki-layout) {
+    background: transparent !important;
+  }
+
+  .wiki-toolbar {
+    border-color: $b-line !important;
+    background: rgba(8, 12, 16, 0.6) !important;
+  }
+
+  .wiki-toolbar__sidebar-btn,
+  .wiki-scroll-btn {
+    @include b-button;
+    border-color: $b-red !important;
+    background: $b-panel !important;
+  }
+
+  .book__header,
+  .book__label {
+    color: $b-muted !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .chapter {
+    color: #cfc9c1 !important;
+
+    &:hover {
+      color: #fff !important;
+    }
+  }
+
+  .chapter--active {
+    border-left-color: $b-red !important;
+    background: rgba(197, 49, 49, 0.16) !important;
+    color: #fff !important;
+  }
+
+  :is(.wiki-card__header, .chapter-toc__title) {
+    color: $b-red-bright !important;
+    font-family: $b-display !important;
+    letter-spacing: 0.05em;
+  }
+
+  :is(.chapter-toc__item, .chapter-toc__icon, .chapter-toc__chevron, .chapter-toc__search-icon, .sidebar__search-icon, .search-icon, .search-hint) {
+    color: $b-muted !important;
+  }
+
+  .chapter-toc {
+    border-color: $b-line !important;
+    background: rgba(8, 12, 16, 0.6) !important;
+  }
+
+  .search-hint__kbd {
+    border-color: $b-line-strong !important;
+    background: $b-field !important;
+    color: $b-ink !important;
+  }
+}
+
+// ── Rich-text editor toolbar: floats over the panel header → must be opaque ──
+html.ui-beyond:not(#_):not(#_) {
+  .rt-toolbar {
+    border: 1px solid $b-line-strong !important;
+    border-bottom-color: $b-red !important;
+    border-radius: 3px 3px 0 0 !important;
+    background: $b-panel !important;
+    background-image: none !important;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.5) !important;
+
+    button {
+      border-color: transparent !important;
+      background: transparent !important;
+      color: $b-ink;
+
+      &:hover {
+        border-color: $b-line-strong !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+      }
+    }
+
+    .rt-separator {
+      background: $b-line !important;
+    }
+  }
+
+  .rt-editor {
+    color: $b-ink !important;
+    caret-color: $b-red-bright !important;
+  }
+}
+
+// ── Detail dialogs drawing their own .dlg panel (spell / equipment / monster detail) ──
+html.ui-beyond:not(#_):not(#_) {
+  .dlg {
+    border: 1px solid $b-line-strong !important;
+    border-top: 3px solid $b-red !important;
+    background: $b-panel !important;
+    color: $b-ink !important;
+  }
+
+  .dlg-header {
+    border-bottom: 1px solid rgba(197, 49, 49, 0.7) !important;
+    background: $b-bg !important;
+    background-image: none !important;
+  }
+
+  .dlg-title {
+    color: #fff !important;
+    font-family: $b-display !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase;
+  }
+
+  .dlg-close {
+    @include b-button;
+  }
+
+  .dlg-body {
+    color: $b-ink !important;
+    scrollbar-color: #3a434c $b-bg !important;
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      color: $b-red-bright !important;
+      font-family: $b-display !important;
+      font-weight: 500 !important;
+    }
+
+    h1 {
+      color: #fff !important;
+      border-bottom-color: rgba(197, 49, 49, 0.6) !important;
+    }
+
+    em {
+      color: $b-muted !important;
+    }
+
+    strong {
+      color: #fff !important;
+    }
+
+    :is(th, td) {
+      border-color: $b-line !important;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #fff !important;
+    }
+
+    .loading {
+      color: $b-muted !important;
+    }
+  }
+
+  .spell-detail-panel .mat-mdc-dialog-surface {
+    border: 0 !important;
+    background: transparent !important;
+  }
+}
+
+// ── Settings → Pozadí aplikace (beats the generic dialog button/label rules) ──
+html.ui-beyond:not(#_):not(#_):not(#_) {
+  .sd-bg-btn {
+    border-color: $b-line-strong !important;
+    border-radius: 3px !important;
+
+    &:hover {
+      border-color: $b-red !important;
+    }
+  }
+
+  .sd-bg-btn--active {
+    border-color: $b-red !important;
+    box-shadow: 0 0 0 1px $b-red !important;
+  }
+
+  .sd-bg-label {
+    color: #fff !important;
+    font-family: $b-display !important;
+    text-transform: uppercase;
+  }
+
+}
