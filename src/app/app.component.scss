@@ -5,7 +5,8 @@
 
 // ── Container ─────────────────────────────────────────────────────────────────
 .container {
-  background: url('/wallpaper-1.webp') no-repeat center center fixed;
+  // Wallpaper chosen in Settings → Pozadí aplikace (SheetThemeService sets the variable)
+  background: var(--app-bg-image, url('/wallpaper-1.webp')) no-repeat center center fixed;
   background-size: cover;
   min-height: 100dvh;
   min-width: 100vw;

@@ -815,7 +815,7 @@ html.ui-beyond:not(#_):not(#_) :is(#{$b-pages}, #{$b-dialogs}) {
   }
 
   // Panels / headers that used brown gradients
-  :is(.panel-header, [class*='toolbar']:not(mat-toolbar), [class*='-header']:not(th, .mat-mdc-tab-header, [class*='mdc'])) {
+  :is(.panel-header, [class*='toolbar']:not(mat-toolbar, .rt-toolbar), [class*='-header']:not(th, .mat-mdc-tab-header, [class*='mdc'], .dlg-header)) {
     border-color: $b-line !important;
     background-color: transparent !important;
     background-image: none !important;
@@ -934,4 +934,130 @@ html.ui-beyond:not(#_):not(#_) :is(#{$b-pages}) {
     background: $b-field !important;
     color: $b-ink !important;
   }
+}
+
+// ── Rich-text editor toolbar: floats over the panel header → must be opaque ──
+html.ui-beyond:not(#_):not(#_) {
+  .rt-toolbar {
+    border: 1px solid $b-line-strong !important;
+    border-bottom-color: $b-red !important;
+    border-radius: 3px 3px 0 0 !important;
+    background: $b-panel !important;
+    background-image: none !important;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.5) !important;
+
+    button {
+      border-color: transparent !important;
+      background: transparent !important;
+      color: $b-ink;
+
+      &:hover {
+        border-color: $b-line-strong !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+      }
+    }
+
+    .rt-separator {
+      background: $b-line !important;
+    }
+  }
+
+  .rt-editor {
+    color: $b-ink !important;
+    caret-color: $b-red-bright !important;
+  }
+}
+
+// ── Detail dialogs drawing their own .dlg panel (spell / equipment / monster detail) ──
+html.ui-beyond:not(#_):not(#_) {
+  .dlg {
+    border: 1px solid $b-line-strong !important;
+    border-top: 3px solid $b-red !important;
+    background: $b-panel !important;
+    color: $b-ink !important;
+  }
+
+  .dlg-header {
+    border-bottom: 1px solid rgba(197, 49, 49, 0.7) !important;
+    background: $b-bg !important;
+    background-image: none !important;
+  }
+
+  .dlg-title {
+    color: #fff !important;
+    font-family: $b-display !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase;
+  }
+
+  .dlg-close {
+    @include b-button;
+  }
+
+  .dlg-body {
+    color: $b-ink !important;
+    scrollbar-color: #3a434c $b-bg !important;
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      color: $b-red-bright !important;
+      font-family: $b-display !important;
+      font-weight: 500 !important;
+    }
+
+    h1 {
+      color: #fff !important;
+      border-bottom-color: rgba(197, 49, 49, 0.6) !important;
+    }
+
+    em {
+      color: $b-muted !important;
+    }
+
+    strong {
+      color: #fff !important;
+    }
+
+    :is(th, td) {
+      border-color: $b-line !important;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #fff !important;
+    }
+
+    .loading {
+      color: $b-muted !important;
+    }
+  }
+
+  .spell-detail-panel .mat-mdc-dialog-surface {
+    border: 0 !important;
+    background: transparent !important;
+  }
+}
+
+// ── Settings → Pozadí aplikace (beats the generic dialog button/label rules) ──
+html.ui-beyond:not(#_):not(#_):not(#_) {
+  .sd-bg-btn {
+    border-color: $b-line-strong !important;
+    border-radius: 3px !important;
+
+    &:hover {
+      border-color: $b-red !important;
+    }
+  }
+
+  .sd-bg-btn--active {
+    border-color: $b-red !important;
+    box-shadow: 0 0 0 1px $b-red !important;
+  }
+
+  .sd-bg-label {
+    color: #fff !important;
+    font-family: $b-display !important;
+    text-transform: uppercase;
+  }
+
 }

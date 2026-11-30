@@ -29,6 +29,7 @@ export class CharacterSheetFormModelMappers {
       'speedAndHealingDices.smrtNeuspech2': 'speedAndHealingDices.smrtNeuspech2',
       'speedAndHealingDices.smrtNeuspech3': 'speedAndHealingDices.smrtNeuspech3',
       'speedAndHealingDices.maxBoduVydrze': 'speedAndHealingDices.maxBoduVydrze',
+      'speedAndHealingDices.docasneBodyVydrze': 'speedAndHealingDices.docasneBodyVydrze',
 
       infoAboutCharacter: 'infoAboutCharacter',
 

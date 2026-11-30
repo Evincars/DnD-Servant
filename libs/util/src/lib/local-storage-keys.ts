@@ -72,6 +72,9 @@ export const CS_SPELLS_FIRST_KEY = 'cs-spells-page-first';
 /** Whole-app UI style: 'ornate' (default fantasy look), 'plain' (flat, no effects) or 'beyond' (Čistý 2, D&D Beyond-like) */
 export const UI_STYLE_KEY = 'ui-style';
 
+/** Selected app wallpaper (id from SheetThemeService.backgrounds) */
+export const APP_BACKGROUND_KEY = 'app-background';
+
 /** Active tab of the right-hand panel in the Čistý 2 (D&D Beyond-like) character sheet layout */
 export const CS_DDB_TAB_KEY = 'cs-ddb-tab';
 

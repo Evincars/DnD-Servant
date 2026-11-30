@@ -87,9 +87,17 @@ import { openAlchemistDialog } from '../help-dialogs/alchemist-dialog.component'
         </div>
       </div>
 
-      <div class="ddb-chest" [formGroup]="alchemistChestForm()">
+      <div class="ddb-chest" [class.ddb-chest--closed]="!chestOpen()" [formGroup]="alchemistChestForm()">
         <div class="ddb-slots-head">
-          <span class="ddb-subhead">Alchymistická truhla</span>
+          <button
+            type="button"
+            class="ddb-subhead ddb-collapse-btn"
+            [attr.aria-expanded]="chestOpen()"
+            (click)="toggleChest()"
+          >
+            <mat-icon>{{ chestOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+            Alchymistická truhla
+          </button>
           <button type="button" class="ddb-info-btn" (click)="onOpenAlchemistDialog()" matTooltip="Alchymistická truhla" aria-label="Alchymistická truhla">
             <mat-icon>info</mat-icon>
           </button>
@@ -100,6 +108,7 @@ import { openAlchemistDialog } from '../help-dialogs/alchemist-dialog.component'
             </label>
           </span>
         </div>
+        @if (chestOpen()) {
         <div class="ddb-chest-grid">
           @for (key of chestKeys; track key) {
             <button
@@ -112,6 +121,7 @@ import { openAlchemistDialog } from '../help-dialogs/alchemist-dialog.component'
             ></button>
           }
         </div>
+        }
       </div>
     } @else if (_tick()) {
 
@@ -281,6 +291,18 @@ export class CsSpellSlotsComponent {
   });
 
   readonly chestKeys = Array.from({ length: 20 }, (_, n) => `chestUsage${n + 1}` as ChestKey);
+
+  /** Manual open/close of the alchemist chest; null = automatic (open only with an alchemist level). */
+  private readonly _chestOverride = signal<boolean | null>(null);
+
+  chestOpen(): boolean {
+    this._tick();
+    return this._chestOverride() ?? (parseInt(this.ac.urovenAlchymisty.value ?? '', 10) || 0) > 0;
+  }
+
+  toggleChest(): void {
+    this._chestOverride.set(!this.chestOpen());
+  }
 
   enabledSlots(keys: readonly SlotKey[]): SlotKey[] {
     return keys.filter(k => this.ss[k].enabled);

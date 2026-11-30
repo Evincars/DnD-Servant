@@ -56,6 +56,8 @@ export type SpeedAndHealingDicesForm = {
   smrtNeuspech2: FormControl<string | undefined>;
   smrtNeuspech3: FormControl<string | undefined>;
   maxBoduVydrze: FormControl<string | undefined>;
+  /** Temporary hit points (Čistý 2 HP box) */
+  docasneBodyVydrze: FormControl<string | undefined>;
 };
 
 export type ArmorClassForm = {
@@ -340,6 +342,7 @@ export type CharacterSheetApiModel = {
     smrtNeuspech2: string;
     smrtNeuspech3: string;
     maxBoduVydrze: string;
+    docasneBodyVydrze?: string;
   };
   armorClass: {
     zbroj: string;

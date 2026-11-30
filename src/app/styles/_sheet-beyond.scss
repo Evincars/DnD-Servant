@@ -571,14 +571,18 @@ html.ui-beyond:not(#_) character-sheet {
     }
   }
 
-  // ── Abilities row: 6 ability boxes + proficiency / inspiration / initiative ──
-  cs-ability-scores {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 22px 8px;
-    padding: 0 0 14px !important;
+  // ── Top row (Beyond): 6 small ability boxes · proficiency · speed · inspiration,
+  //    then initiative / armor class / hit points (cs-ddb-vitals). Every box is a
+  //    flex item: cs-ability-scores and its bonus row are `display: contents`.
+  .ddb-abilities {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 6px;
+    padding-bottom: 12px;
   }
 
+  cs-ability-scores,
   .cs-ability-bonus-row {
     display: contents !important;
   }
@@ -589,79 +593,93 @@ html.ui-beyond:not(#_) character-sheet {
 
   .cs-ability-bonus-item {
     order: 2;
-    grid-column: span 1 !important;
   }
 
-  @container ddb-sheet (min-width: 560px) {
-    cs-ability-scores {
-      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    }
-
-    .cs-ability-bonus-item {
-      grid-column: span 2 !important;
-    }
+  .cs-ability-bonus-item[data-label='Inspirace'] {
+    order: 4;
   }
 
-  @container ddb-sheet (min-width: 1080px) {
-    cs-ability-scores {
-      grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
-    }
+  // Initiative lives in its own Beyond box (cs-ddb-vitals)
+  .cs-ability-bonus-item[data-label='Iniciativa'] {
+    display: none !important;
+  }
 
-    .cs-ability-bonus-item {
-      grid-column: span 1 !important;
-    }
+  .cs-ability-group,
+  .cs-ability-bonus-item {
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 96px;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 0 !important;
+    @include ddb-frame(14px);
   }
 
   .cs-ability-group {
-    position: relative !important;
-    display: flex !important;
-    min-width: 0;
-    min-height: 104px;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 12px 10px 24px;
-    @include ddb-frame(18px);
-    grid-column: span 1 !important;
+    justify-content: flex-start;
+    padding: 9px 8px 0;
   }
 
-  .cs-ability-label {
+  .cs-ability-bonus-item {
+    justify-content: center;
+    padding: 8px 6px;
+  }
+
+  .cs-ability-label,
+  .cs-ability-bonus-item[data-label]::before {
     display: block !important;
     max-width: 100%;
+    margin: 0 !important;
     overflow: hidden;
     color: #fff !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.07em;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.1;
     text-align: center;
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
+  .cs-ability-bonus-item[data-label]::before {
+    white-space: normal;
+  }
+
   .cs-ability-group .roll-d20-wrap {
     justify-content: center;
+    width: 100% !important;
   }
 
   .cs-ability-group .roll-d20-btn {
     display: none !important;
   }
 
-  // modifier — the big boxed number (click rolls d20)
-  .cs-ability-group .main-skill {
-    width: min(64px, 100%) !important;
-    height: 42px;
+  // modifier — small boxed number (click rolls d20)
+  .cs-ability-group .main-skill,
+  .cs-ability-bonus-item .field {
+    width: 60px !important;
+    height: 34px;
     margin: 0 !important;
     padding: 0 !important;
     border: 1px solid rgba(231, 226, 219, 0.55) !important;
-    border-radius: 3px !important;
+    border-radius: 2px !important;
     background: rgba(8, 12, 16, 0.7) !important;
     color: #fff !important;
     font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 26px !important;
-    line-height: 40px;
+    font-size: 22px !important;
+    line-height: 32px;
     text-align: center !important;
+  }
+
+  .cs-ability-group .main-skill {
     cursor: pointer;
 
     &:hover {
@@ -669,13 +687,13 @@ html.ui-beyond:not(#_) character-sheet {
     }
   }
 
-  // score — the oval sitting on the bottom frame line
+  // score — oval sitting on the bottom frame line
   .cs-ability-group > input[id$='-input'] {
     position: absolute !important;
     left: 50% !important;
-    bottom: -12px !important;
-    width: 48px !important;
-    height: 30px !important;
+    bottom: -11px !important;
+    width: 42px !important;
+    height: 24px !important;
     margin: 0;
     padding: 0 !important;
     border: 1.5px solid $ddb-red !important;
@@ -683,46 +701,16 @@ html.ui-beyond:not(#_) character-sheet {
     background: #10151a !important;
     color: #e7edf1 !important;
     font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     text-align: center;
     transform: translateX(-50%);
     z-index: 1;
   }
 
-  .cs-ability-bonus-item {
-    display: flex !important;
-    min-width: 0;
-    min-height: 104px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 12px 8px;
-    @include ddb-frame(18px);
-  }
-
-  .cs-ability-bonus-item[data-label]::before {
-    margin: 0;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.07em !important;
-    color: #fff !important;
-    font-size: 11px;
-    text-align: center;
-  }
-
-  .cs-ability-bonus-item .field {
-    width: min(64px, 100%) !important;
-    height: 42px;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 1px solid rgba(231, 226, 219, 0.55) !important;
-    border-radius: 3px !important;
-    background: rgba(8, 12, 16, 0.7) !important;
-    color: #fff !important;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 24px !important;
-    text-align: center !important;
+  @container ddb-sheet (max-width: 559px) {
+    .ddb-abilities {
+      justify-content: center;
+    }
   }
 
   // ── Right column tabbed panel (Útoky / Kouzla / Inventář / Vzhled) ──
@@ -969,35 +957,48 @@ html.ui-beyond:not(#_) character-sheet {
     white-space: nowrap;
   }
 
-  // ── Combat card (AC · HP · speed) ──
-  :is(.cs-combat-speed-row, .cs-combat-healing-row, .cs-combat-ac-row) {
+  // ── Combat card: short strings only → one compact grid of small fields.
+  //    Max HP moved to the hit-points box (cs-ddb-vitals).
+  cs-combat-stats {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 8px;
-    margin-bottom: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 6px 8px;
+    align-items: end;
+  }
+
+  :is(.cs-combat-speed-row, .cs-combat-healing-row, .cs-combat-ac-row) {
+    display: contents !important;
+  }
+
+  .cs-combat-field-wrap[data-label='Max bodů výdrže'] {
+    display: none !important;
   }
 
   .cs-combat-field-wrap {
-    text-align: center;
+    min-width: 0;
+    text-align: left;
   }
 
   .cs-combat-field-wrap[data-label]::before {
-    text-align: center;
+    overflow: hidden;
+    font-size: 9px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .cs-combat-field-wrap .field {
-    height: 34px;
-    @include ddb-frame-plain(8px);
+    height: 26px;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    @include ddb-frame-plain(7px);
     color: #fff !important;
     font-family: 'Oswald', 'Arial Narrow', sans-serif !important;
-    font-size: 16px !important;
+    font-size: 14px !important;
     text-align: center !important;
   }
 
-  .cs-combat-ac-row .field,
-  .cs-combat-speed-row .cs-combat-field-wrap:last-child .field {
-    height: 40px;
-    font-size: 22px !important;
+  cs-combat-stats > :is(.cs-section-title, .cs-combat-armor-prof-row) {
+    grid-column: 1 / -1;
   }
 
   .cs-combat-armor-prof-row {
@@ -1142,6 +1143,107 @@ html.ui-beyond:not(#_) character-sheet {
     &:hover {
       background: $ddb-red-bright !important;
     }
+  }
+
+  // ── Kouzla: compact list (prepared · name · detail) ──
+  .ddb-spell-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+  }
+
+  .ddb-spell-row {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 2px;
+    border-bottom: 1px solid var(--sheet-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .ddb-spell-name {
+    height: 28px;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 15px !important;
+
+    &:hover {
+      border-color: var(--sheet-line) !important;
+    }
+
+    &:focus {
+      border-color: $ddb-red !important;
+      background: var(--sheet-field) !important;
+    }
+  }
+
+  .ddb-spell-detail {
+    display: inline-flex;
+    width: 30px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--sheet-line);
+    border-radius: 2px;
+    background: rgba(8, 12, 16, 0.6);
+    color: $ddb-red-bright;
+    cursor: pointer;
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: $ddb-red;
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+  }
+
+  // ── Inventář: two columns, vault button hidden ──
+  .cs-player-items-btn {
+    display: none !important;
+  }
+
+  cs-inventory {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 0 12px;
+  }
+
+  cs-inventory > :not(.inventory-item) {
+    grid-column: 1 / -1;
+  }
+
+  cs-inventory > .inventory-item:nth-of-type(-n + 10) {
+    grid-column: 1;
+  }
+
+  cs-inventory > .inventory-item:nth-of-type(n + 11) {
+    grid-column: 2;
+  }
+
+  // ── Tabbed panel: capped height, the body scrolls ──
+  .ddb-panel-body {
+    max-height: max(480px, calc(100svh - 190px));
+    overflow-y: auto;
+    padding-right: 6px;
+    overscroll-behavior: contain;
   }
 
   // ── Languages / features ──
@@ -1380,6 +1482,30 @@ html.ui-beyond :is(character-sheet, group-sheet) {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  .ddb-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .ddb-chest--closed .ddb-slots-head {
+    margin-bottom: 0;
   }
 
   .ddb-info-btn {

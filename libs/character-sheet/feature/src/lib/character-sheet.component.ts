@@ -58,6 +58,7 @@ import { CsCollapsibleComponent } from './character-sheet/cs-collapsible.compone
 import { CsFloatingActionsComponent } from './character-sheet/cs-floating-actions.component';
 import { CsSectionOrderService } from './character-sheet/cs-section-order.service';
 import { CsSvgSheetComponent } from './character-sheet/cs-svg-sheet.component';
+import { CsDdbVitalsComponent } from './character-sheet/cs-ddb-vitals.component';
 import { ImportDataDialogComponent } from './import-data-dialog.component';
 
 interface SectionConfig {
@@ -131,6 +132,13 @@ const DDB_TABS: readonly DdbTab[] = [
             </section>
             <section class="ddb-abilities">
               <ng-container [ngTemplateOutlet]="sectionBody" [ngTemplateOutletContext]="{ $implicit: 'ability-scores' }" />
+              <cs-ddb-vitals
+                [speedForm]="controls.speedAndHealingDices"
+                [armorForm]="controls.armorClass"
+                [abilityBonusForm]="controls.abilityBonus"
+                [speedHighlight]="speedHighlight()"
+                [refresh]="derivedTick()"
+              />
             </section>
             <div class="ddb-col ddb-col--left">
               @for (key of ddbLeftKeys; track key) {
@@ -299,6 +307,7 @@ const DDB_TABS: readonly DdbTab[] = [
     MatTooltip,
     CsSvgSheetComponent,
     NgTemplateOutlet,
+    CsDdbVitalsComponent,
   ],
 })
 export class CharacterSheetComponent {
@@ -327,6 +336,8 @@ export class CharacterSheetComponent {
   readonly ddbLeftKeys = ['saving-throws', 'languages'] as const;
   readonly ddbMidKeys = ['skills'] as const;
   readonly ddbTabs = DDB_TABS;
+  /** Bumped after derived values are written with `emitEvent: false` (vitals box refresh). */
+  readonly derivedTick = signal(0);
   private readonly _ls = inject(LocalStorageService);
   readonly ddbTab = signal<DdbTabId>(this._initialDdbTab());
   readonly activeDdbTab = computed(() => DDB_TABS.find(t => t.id === this.ddbTab()) ?? DDB_TABS[0]);
@@ -383,6 +394,7 @@ export class CharacterSheetComponent {
       smrtNeuspech2: this.fb.control(''),
       smrtNeuspech3: this.fb.control(''),
       maxBoduVydrze: this.fb.control(''),
+      docasneBodyVydrze: this.fb.control(''),
     }),
     armorClass: this.fb.group<ArmorClassForm>({
       zbroj: this.fb.control(''),
@@ -987,6 +999,7 @@ export class CharacterSheetComponent {
     ps.nenapadnost.setValue(passiveVal(obrMod, ps.nenapadnostZdatnost), { emitEvent: false });
     ps.vhled.setValue(passiveVal(mdrMod, ps.vhledZdatnost), { emitEvent: false });
     ps.vnimani.setValue(passiveVal(mdrMod, ps.vnimaniZdatnost), { emitEvent: false });
+    this.derivedTick.update(v => v + 1);
   }
 
   _setInventoryClasses(strength: string) {
