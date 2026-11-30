@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { SheetThemeService } from '../sheet-theme.service';
 import { AbstractControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlchemistChestForm, SpellSlotsForm, SpellsAndAlchemistChestForm } from '@dn-d-servant/character-sheet-util';
+
+type SlotKey = Extract<keyof SpellSlotsForm, `level${number}Slot${number}`>;
+type ChestKey = Extract<keyof AlchemistChestForm, `chestUsage${number}`>;
+
+/** Slots per spell level as laid out on the paper sheet (levels 1–5: 4, 6–7: 2, 8–9: 1). */
+const SLOTS_PER_LEVEL = [4, 4, 4, 4, 4, 2, 2, 1, 1] as const;
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,7 +24,96 @@ import { openAlchemistDialog } from '../help-dialogs/alchemist-dialog.component'
   styleUrl: '../character-sheet.component.scss',
   template: `
     <h3 class="cs-section-title">Pozice kouzel · Alchymistická truhla</h3>
-    @if (_tick()) {
+    @if (_tick() && isBeyond()) {
+      <!-- ═══ Čistý 2: D&D Beyond-like spell slots & alchemist chest ═══ -->
+      <div class="ddb-casting" [formGroup]="spellsAndAlchForm()">
+        <label class="ddb-casting-stat">
+          <input [formControl]="sa.vlastnost" class="ddb-casting-input" placeholder="—" matTooltip="Tvoje sesílací vlastnost (podle povolání)" />
+          <span class="ddb-casting-label">Sesílací vlastnost</span>
+        </label>
+        <label class="ddb-casting-stat">
+          <input [formControl]="sa.utBonus" class="ddb-casting-input" placeholder="—" matTooltip="zdat. bonus + oprava sesílací vlastnosti" />
+          <span class="ddb-casting-label">Útočný bonus</span>
+        </label>
+        <label class="ddb-casting-stat">
+          <input [formControl]="sa.soZachrany" class="ddb-casting-input" placeholder="—" matTooltip="8 + zdat. bonus + oprava sesílací vlastnosti" />
+          <span class="ddb-casting-label">SO záchrany</span>
+        </label>
+      </div>
+
+      <div class="ddb-slots">
+        <div class="ddb-slots-head">
+          <span class="ddb-subhead">Pozice kouzel</span>
+          <button type="button" class="ddb-info-btn" (click)="onOpenSpellsDialog()" matTooltip="Seznam kouzel" aria-label="Seznam kouzel">
+            <mat-icon>info</mat-icon>
+          </button>
+          <span class="ddb-slots-levels" [formGroup]="spellSlotsForm()">
+            <label class="ddb-level-input" matTooltip="Úroveň sesilatele">
+              <span>Sesilatel</span>
+              <input [formControl]="ss.urovenSesilatele" type="number" min="0" max="20" placeholder="0" />
+            </label>
+            <label class="ddb-level-input" matTooltip="Úroveň černokněžníka (magie paktu)">
+              <span>Černokněžník</span>
+              <input [formControl]="ss.urovenCernokneznika" type="number" min="0" max="20" placeholder="0" />
+            </label>
+          </span>
+        </div>
+
+        <div class="ddb-slot-list">
+          @for (lvl of slotLevels; track lvl.level) {
+            @let slots = enabledSlots(lvl.keys);
+            @if (slots.length) {
+                <div class="ddb-slot-row">
+                  <span class="ddb-slot-row-label">{{ lvl.level }}. úroveň</span>
+                  <span class="ddb-slot-row-boxes">
+                    @for (key of slots; track key) {
+                      <button
+                        type="button"
+                        class="ddb-slot"
+                        [class.ddb-slot--pact]="lvl.pactKey === key"
+                        [attr.data-state]="ss[key].value || ''"
+                        [attr.aria-label]="lvl.level + '. úroveň – pozice ' + ($index + 1)"
+                        (click)="cycleSlot(ss[key])"
+                      ></button>
+                    }
+                  </span>
+                  <span class="ddb-slot-row-count">{{ usedCount(slots) }}/{{ slots.length }}</span>
+                </div>
+            }
+          }
+          @if (!anySlotEnabled()) {
+            <p class="ddb-empty">Zadej úroveň sesilatele nebo černokněžníka — pozice kouzel se zobrazí podle ní.</p>
+          }
+        </div>
+      </div>
+
+      <div class="ddb-chest" [formGroup]="alchemistChestForm()">
+        <div class="ddb-slots-head">
+          <span class="ddb-subhead">Alchymistická truhla</span>
+          <button type="button" class="ddb-info-btn" (click)="onOpenAlchemistDialog()" matTooltip="Alchymistická truhla" aria-label="Alchymistická truhla">
+            <mat-icon>info</mat-icon>
+          </button>
+          <span class="ddb-slots-levels">
+            <label class="ddb-level-input" matTooltip="Úroveň alchymisty">
+              <span>Alchymista</span>
+              <input [formControl]="ac.urovenAlchymisty" type="number" min="0" max="20" placeholder="0" />
+            </label>
+          </span>
+        </div>
+        <div class="ddb-chest-grid">
+          @for (key of chestKeys; track key) {
+            <button
+              type="button"
+              class="ddb-chest-cell"
+              [disabled]="ac[key].disabled"
+              [attr.data-state]="ac[key].value || ''"
+              [attr.aria-label]="'Použití truhly ' + ($index + 1)"
+              (click)="cycleSlot(ac[key])"
+            ></button>
+          }
+        </div>
+      </div>
+    } @else if (_tick()) {
 
       <!-- ═══ Sesílání kouzel (responsive only — on desktop these are in saving-throws section) ═══ -->
       <div class="cs-stp-section cs-responsive-only" [formGroup]="spellsAndAlchForm()">
@@ -176,6 +271,28 @@ export class CsSpellSlotsComponent {
   private destroyRef = inject(DestroyRef);
   private dialog = inject(MatDialog);
   readonly _tick = signal(0);
+  readonly isBeyond = computed(() => this.sheetTheme.uiStyle() === 'beyond');
+
+  /** Spell levels with their slot control keys; the 4th slot of levels 2–5 is the pact-magic one. */
+  readonly slotLevels = SLOTS_PER_LEVEL.map((count, i) => {
+    const level = i + 1;
+    const keys = Array.from({ length: count }, (_, n) => `level${level}Slot${n + 1}` as SlotKey);
+    return { level, keys, pactKey: level >= 2 && level <= 5 ? keys[3] : null };
+  });
+
+  readonly chestKeys = Array.from({ length: 20 }, (_, n) => `chestUsage${n + 1}` as ChestKey);
+
+  enabledSlots(keys: readonly SlotKey[]): SlotKey[] {
+    return keys.filter(k => this.ss[k].enabled);
+  }
+
+  anySlotEnabled(): boolean {
+    return this.slotLevels.some(l => l.keys.some(k => this.ss[k].enabled));
+  }
+
+  usedCount(keys: readonly SlotKey[]): number {
+    return keys.filter(k => !!this.ss[k].value).length;
+  }
 
   constructor() {
     effect(() => {

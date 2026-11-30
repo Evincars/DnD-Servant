@@ -31,7 +31,7 @@ import { SpellSheetService } from './spell-sheet.service';
       misleading drag handle on a section that cannot be independently reordered.
     -->
     <div cdkDropList>
-      <cs-collapsible title="Informace o sesilateli" storageKey="kouzla-caster-info" [defaultOpen]="false" icon="person_search" [draggable]="false">
+      <cs-collapsible title="Informace o sesilateli" storageKey="kouzla-caster-info" [defaultOpen]="false" icon="person_search" [draggable]="false" [alwaysResponsive]="sheetTheme.uiStyle() === 'beyond'">
 
       <!-- Character name on spell sheet (hidden on mobile/tablet via CSS) -->
       <input

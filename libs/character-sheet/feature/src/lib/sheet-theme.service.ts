@@ -26,7 +26,7 @@ export class SheetThemeService {
   readonly spellsFirst = signal<boolean>(this.ls.getDataSync<boolean>(CS_SPELLS_FIRST_KEY) ?? false);
 
   /** UI style applied as a matching class on <html>. */
-  readonly uiStyle = signal<UiStyle>(this.ls.getDataSync<UiStyle>(UI_STYLE_KEY) ?? 'beyond');
+  readonly uiStyle = signal<UiStyle>(this.ls.getDataSync<UiStyle>(UI_STYLE_KEY) ?? 'ornate');
 
   private readonly _doc = inject(DOCUMENT);
 

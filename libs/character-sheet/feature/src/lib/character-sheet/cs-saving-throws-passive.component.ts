@@ -35,7 +35,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:567px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Síla" style="top:552.64px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Síla" data-short="SIL" style="top:552.64px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.sila" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="SIL" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.sila.value, 'Záchranný hod Síla')">🎲</button>
                 </span>
@@ -49,7 +49,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:596px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Obratnost" style="top:581.71px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Obratnost" data-short="OBR" style="top:581.71px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.obratnost" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="OBR" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.obratnost.value, 'Záchranný hod Obratnost')">🎲</button>
                 </span>
@@ -63,7 +63,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:625px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Odolnost" style="top:610.78px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Odolnost" data-short="ODL" style="top:610.78px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.odolnost" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="ODL" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.odolnost.value, 'Záchranný hod Odolnost')">🎲</button>
                 </span>
@@ -77,7 +77,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:654px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Inteligence" style="top:639.85px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Inteligence" data-short="INT" style="top:639.85px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.inteligence" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="INT" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.inteligence.value, 'Záchranný hod Inteligence')">🎲</button>
                 </span>
@@ -91,7 +91,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:684px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Moudrost" style="top:668.92px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Moudrost" data-short="MDR" style="top:668.92px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.moudrost" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="MDR" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.moudrost.value, 'Záchranný hod Moudrost')">🎲</button>
                 </span>
@@ -105,7 +105,7 @@ import { merge } from 'rxjs';
                   class="field ability-zdatnost-checkbox"
                   style="top:713px; left:442px;"
                 ></div>
-                <span class="roll-d20-wrap" data-label="Charisma" style="top:696.18px; left:554.13px; width:61.57px;">
+                <span class="roll-d20-wrap" data-label="Charisma" data-short="CHA" style="top:696.18px; left:554.13px; width:61.57px;">
                   <input [formControl]="st.charisma" class="field no-pb" style="top:0;left:0;width:100%;position:relative;text-align:right;" placeholder="CHA" />
                   <button class="roll-d20-btn" type="button" (click)="rollD20(st.charisma.value, 'Záchranný hod Charisma')">🎲</button>
                 </span>
