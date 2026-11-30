@@ -242,6 +242,11 @@ import { SheetThemeService } from '../sheet-theme.service';
       box-shadow: none;
     }
 
+    /* Columns space the tiles with their own gap — no extra margin after the last tile */
+    :host-context(html.ui-beyond).cs-collapsible--responsive:last-of-type {
+      margin-bottom: 0;
+    }
+
     :host-context(html.ui-beyond) .cs-coll-header {
       justify-content: center;
       gap: 6px;

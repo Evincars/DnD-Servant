@@ -577,6 +577,7 @@ html.ui-beyond:not(#_) character-sheet {
   .ddb-abilities {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 20px 6px;
     padding-bottom: 12px;
@@ -705,12 +706,6 @@ html.ui-beyond:not(#_) character-sheet {
     text-align: center;
     transform: translateX(-50%);
     z-index: 1;
-  }
-
-  @container ddb-sheet (max-width: 559px) {
-    .ddb-abilities {
-      justify-content: center;
-    }
   }
 
   // ── Right column tabbed panel (Útoky / Kouzla / Inventář / Vzhled) ──
@@ -1243,7 +1238,9 @@ html.ui-beyond:not(#_) character-sheet {
     max-height: max(480px, calc(100svh - 190px));
     overflow-y: auto;
     padding-right: 6px;
-    overscroll-behavior: contain;
+    // default chaining: at the top/bottom (or with nothing to scroll) the wheel
+    // continues to the page scrollbar
+    overscroll-behavior: auto;
   }
 
   // ── Languages / features ──

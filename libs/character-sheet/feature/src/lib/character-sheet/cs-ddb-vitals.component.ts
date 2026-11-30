@@ -170,7 +170,6 @@ const toInt = (raw: string | null | undefined): number | null => {
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      margin-left: auto;
     }
 
     svg path {
@@ -415,7 +414,6 @@ const toInt = (raw: string | null | undefined): number | null => {
     @media (max-width: 575px) {
       .dv-group {
         justify-content: center;
-        margin-left: 0;
         width: 100%;
       }
     }
@@ -459,17 +457,14 @@ export class CsDdbVitalsComponent {
 
   readonly armorClass = computed(() => {
     this._tick();
-    const c = this.armorForm().controls;
-    const base = toInt(c.zbroj.value) ?? toInt(c.bezeZbroje.value);
-    if (base === null) return null;
-    return base + (toInt(c.jine.value) ?? 0);
+    // Shows OČ (Zbroj) only — the other two fields are informational
+    return toInt(this.armorForm().controls.zbroj.value);
   });
 
   readonly acTooltip = computed(() => {
     this._tick();
     const c = this.armorForm().controls;
-    const base = toInt(c.zbroj.value) !== null ? `zbroj ${c.zbroj.value}` : `bez zbroje ${c.bezeZbroje.value || '—'}`;
-    return `OČ = ${base}${c.jine.value ? ` + jiné ${c.jine.value}` : ''}`;
+    return `OČ (Zbroj)${c.bezeZbroje.value ? ` · bez zbroje ${c.bezeZbroje.value}` : ''}${c.jine.value ? ` · jiné ${c.jine.value}` : ''}`;
   });
 
   private readonly _hp = computed(() => {
