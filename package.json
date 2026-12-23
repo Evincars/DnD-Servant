@@ -93,7 +93,7 @@
     "jest-util": "30.2.0",
     "jiti": "2.6.1",
     "jsdom": "~28.1.0",
-    "npm-check-updates": "^19.6.3",
+    "npm-check-updates": "^23.1.0",
     "nx": "24.0.1",
     "prettier": "^3.8.1",
     "ts-jest": "^29.4.6",
